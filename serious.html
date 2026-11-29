@@ -1774,6 +1774,7 @@ function openProject(key, fromEl) {
   const p = projects[key];
   if (!p) return;
   closeGideon(); // the chat sits above the panel and would cover its buttons; it keeps its messages
+  closeVideo(); // a /#project link followed while the commercial plays would open the panel under it, sound still on
   const media = document.getElementById('pMedia');
   media.className = 'p-media' + (p.dark ? ' dark' : '') + (p.icon ? ' icon' : '') + (!p.img && !p.icon ? ' wash' : '');
   media.innerHTML = '';
@@ -1862,6 +1863,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeProje
 // open (for example a link pasted into a tab that is showing the site).
 function openFromHash(onArrival) {
   const key = location.hash.slice(1);
+  if (key && key !== 'commercial') closeVideo(); // a link to another part of the page stops the commercial
   if (projects[key]) { openProject(key, document.querySelector('[data-project="' + key + '"]')); return; }
   const filterBtn = key && document.querySelector('.filt[data-f="' + key + '"]');
   if (filterBtn) {
