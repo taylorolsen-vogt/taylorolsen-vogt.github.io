@@ -733,18 +733,50 @@
       ];
 
       // ── Mach 1 drives around the desk ────────────────────────────────────
-      // assets/mach-1/ is a Gaussian splat of the real robot, made from a 28-second phone video
-      // (frames → COLMAP camera poses → Brush training → cropped to the robot, levelled on its four
-      // wheels, floor removed). body.splat is the robot without its wheels; each wheel-*.splat is
-      // one wheel centred on its axle, so it can spin as the robot drives. In these units the robot
-      // stands on y = 0, faces +z (+x is its left side) and is about 1 unit tall.
-      // It loads after the desk; if it can't load, the desk works as before without it.
-      const WHEELS = [ // axle centre (x, y, z) and radius, same units
-        { file: 'wheel-fl', x: -0.2503, y: 0.0614, z: 0.2166, r: 0.0614 },
-        { file: 'wheel-fr', x: 0.2349, y: 0.0591, z: 0.2311, r: 0.0591 },
-        { file: 'wheel-bl', x: -0.2363, y: 0.0627, z: -0.1775, r: 0.0627 },
-        { file: 'wheel-br', x: 0.2419, y: 0.0633, z: -0.1598, r: 0.0633 },
+      // assets/mach-1/body.splat is a Gaussian splat of the real robot, made from a 28-second phone
+      // video (frames → COLMAP camera poses → Brush training → cropped to the robot, levelled on its
+      // four wheels, floor and wheels removed). In these units the robot stands on y = 0, faces +z and
+      // is about 1 unit tall. The video saw the wheels in shadow from too few sides to spin cleanly,
+      // so the wheels are modelled mecanum wheels placed and sized from the scan, and they turn as
+      // it drives. It loads after the desk; if it can't load, the desk works as before without it.
+      const WHEELS = [ // axle centre (x, y, z), radius and width from the scan, same units;
+        // hand: which way the rollers lean (X pattern: diagonal wheels match)
+        { x: -0.2059, y: 0.084, z: 0.1917, r: 0.084, w: 0.115, hand: 1 },
+        { x: 0.1876, y: 0.084, z: 0.2037, r: 0.084, w: 0.115, hand: -1 },
+        { x: -0.1916, y: 0.084, z: -0.185, r: 0.084, w: 0.115, hand: -1 },
+        { x: 0.1993, y: 0.084, z: -0.1979, r: 0.084, w: 0.115, hand: 1 },
       ];
+      function makeMecanumWheel(r, width, hand) {
+        const group = new THREE.Group(); // turns about its x axis (the axle)
+        const rubber = new THREE.MeshStandardMaterial({ color: 0x18181a, roughness: 0.85 });
+        const metal = new THREE.MeshStandardMaterial({ color: 0x9a9ca2, roughness: 0.45, metalness: 0.6 });
+        const dark = new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.6, metalness: 0.4 });
+        const white = new THREE.MeshStandardMaterial({ color: 0xe8e8e4, roughness: 0.6 });
+        const add = (geo, mat, setup) => { const m = new THREE.Mesh(geo, mat); setup(m); m.castShadow = true; group.add(m); return m; };
+        // two side plates and a hub
+        for (const sx of [-1, 1]) {
+          add(new THREE.CylinderGeometry(0.74 * r, 0.74 * r, 0.06 * width, 28), metal,
+            m => { m.rotation.z = Math.PI / 2; m.position.x = sx * 0.44 * width; });
+        }
+        add(new THREE.CylinderGeometry(0.3 * r, 0.3 * r, 1.04 * width, 20), dark, m => { m.rotation.z = Math.PI / 2; });
+        // nine rollers leaning 45° round the rim, each with a white cap at both ends
+        const N = 9, rr = 0.25 * r, len = 0.95 * width;
+        const Y = new THREE.Vector3(0, 1, 0);
+        for (let i = 0; i < N; i++) {
+          const phi = (i / N) * Math.PI * 2;
+          const radial = new THREE.Vector3(0, Math.cos(phi), Math.sin(phi));
+          const tangent = new THREE.Vector3(0, -Math.sin(phi), Math.cos(phi));
+          const axis = new THREE.Vector3(1, 0, 0).multiplyScalar(Math.SQRT1_2).addScaledVector(tangent, hand * Math.SQRT1_2).normalize();
+          const centre = radial.clone().multiplyScalar(r - rr);
+          add(new THREE.CapsuleGeometry(rr, len - 2 * rr, 4, 12), rubber,
+            m => { m.position.copy(centre); m.quaternion.setFromUnitVectors(Y, axis); });
+          for (const e of [-1, 1]) {
+            add(new THREE.SphereGeometry(0.075 * r, 8, 6), white,
+              m => { m.position.copy(centre).addScaledVector(axis, e * (len / 2 - 0.4 * rr)).addScaledVector(radial, -0.55 * rr); });
+          }
+        }
+        return group;
+      }
       let robotTick = null;
       (async () => {
         try {
@@ -752,24 +784,29 @@
           const splats = new GS.DropInViewer({
             gpuAcceleratedSort: false,
             sharedMemoryForWorkers: false, // GitHub Pages can't send the headers shared memory needs
-            dynamicScene: true,            // the robot and its wheels move every frame
+            dynamicScene: true,            // the robot moves every frame
             sphericalHarmonicsDegree: 0,
           });
-          // Fetched here and handed over as blobs: GitHub Pages gzips the files, and the library's own
+          // Fetched here and handed over as a blob: GitHub Pages gzips the file, and the library's own
           // download reads the compressed Content-Length as the file size and fails.
-          const names = ['body', ...WHEELS.map(w => w.file)];
-          const urls = await Promise.all(names.map(async (n) => {
-            const res = await fetch('assets/mach-1/' + n + '.splat');
-            if (!res.ok) throw new Error('assets/mach-1/' + n + '.splat: ' + res.status);
-            return URL.createObjectURL(await res.blob());
-          }));
-          await splats.addSplatScenes(urls.map(path => ({ path, format: GS.SceneFormat.Splat, progressiveLoad: false })), false);
-          urls.forEach(u => URL.revokeObjectURL(u));
+          const res = await fetch('assets/mach-1/body.splat');
+          if (!res.ok) throw new Error('assets/mach-1/body.splat: ' + res.status);
+          const url = URL.createObjectURL(await res.blob());
+          await splats.addSplatScene(url, { format: GS.SceneFormat.Splat, showLoadingUI: false, progressiveLoad: false });
+          URL.revokeObjectURL(url);
           scene.add(splats);
           const SCALE = 1.15;
           const robot = splats.getSplatScene(0);
-          const wheels = WHEELS.map((w, i) => ({ ...w, scene: splats.getSplatScene(i + 1), angle: 0 }));
-          [robot, ...wheels.map(w => w.scene)].forEach(o => o.scale.setScalar(SCALE));
+          robot.scale.setScalar(SCALE);
+          const wheels = WHEELS.map(w => {
+            const holder = new THREE.Group();
+            const spin = makeMecanumWheel(w.r, w.w, w.hand);
+            spin.position.set(w.x, w.y, w.z);
+            holder.add(spin);
+            holder.scale.setScalar(SCALE);
+            scene.add(holder);
+            return { ...w, holder, spin, angle: 0 };
+          });
 
           // A soft shadow under it, and an invisible box to point at or tap.
           const sc = document.createElement('canvas');
@@ -816,8 +853,7 @@
           // Each wheel turns by how far its own contact point travels: the outside wheels a little
           // more than the inside ones on the bends, like the real skid-steer turn.
           const RX = 4.0, RZ = 3.3, SPEED = 0.35;
-          const UP = new THREE.Vector3(0, 1, 0), AXLE = new THREE.Vector3(1, 0, 0);
-          const qYaw = new THREE.Quaternion(), qSpin = new THREE.Quaternion(), off = new THREE.Vector3();
+          const UP = new THREE.Vector3(0, 1, 0), qYaw = new THREE.Quaternion();
           let t = 0.9, speed = SPEED, lastYaw = null;
           robotTick = (dt) => {
             dt = Math.min(dt, 0.1);
@@ -835,9 +871,9 @@
             for (const w of wheels) {
               // ground distance this wheel covered: forward travel minus the turn's sideways share
               w.angle += (speed * dt - dYaw * w.x * SCALE) / (w.r * SCALE);
-              off.set(w.x, w.y, w.z).multiplyScalar(SCALE).applyQuaternion(qYaw);
-              w.scene.position.set(x + off.x, off.y, z + off.z);
-              w.scene.quaternion.copy(qYaw).multiply(qSpin.setFromAxisAngle(AXLE, w.angle));
+              w.holder.position.set(x, 0, z);
+              w.holder.quaternion.copy(qYaw);
+              w.spin.rotation.x = w.angle;
             }
             shadow.position.set(x, 0.003, z);
             hitBox.position.set(x, 0.5 * SCALE, z);
