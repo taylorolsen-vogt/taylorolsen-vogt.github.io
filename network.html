@@ -449,23 +449,53 @@
       scene.fog = new THREE.Fog(0xf5f4ef, 20, 40);
 
       const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.01, 100);
-      // On a wide screen the camera sits at (0, 3.2, 7.5). A narrow, tall screen (a phone held
-      // upright) sees far less across at that distance, so the papers fell off the sides and the
-      // robot was out of view. There the camera steps back until the desk's width fits, and looks
-      // down a little more steeply so the extra height of the screen shows more of the desk.
-      const VIEW = { dist: Math.hypot(3.2, 7.5), elev: Math.atan2(3.2, 7.5), halfWidth: 3.6, steepElev: 0.72 };
-      function frameDesk() {
-        const aspect = window.innerWidth / window.innerHeight;
-        const halfFovX = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * aspect);
-        const dist = Math.max(VIEW.dist, VIEW.halfWidth / Math.tan(halfFovX));
-        const k = THREE.MathUtils.clamp((1.3 - aspect) / 0.8, 0, 1); // 0 when wide, 1 when tall
-        const elev = VIEW.elev + (VIEW.steepElev - VIEW.elev) * k;
+      // On a wide screen the camera sits at (0, 3.2, 7.5). A narrow or tall screen (a phone held
+      // upright, a tablet) sees far less across at that distance, so the papers fell off the sides
+      // and Mach 1 drove out of view. There the camera steps back until Mach 1's whole loop fits,
+      // the robot itself included, and looks down a little more steeply so the extra height of the
+      // screen shows more of the desk.
+      const VIEW = { dist: Math.hypot(3.2, 7.5), elev: Math.atan2(3.2, 7.5), steepElev: 0.72 };
+      // Mach 1's loop (RX, RZ below), and the robot's size on screen: the scan reaches about 0.6
+      // from its centre across and stands about 1.15 tall
+      const LOOP = { rx: 4.0, rz: 3.3, reach: 0.6, height: 1.15 };
+      const FIT = 0.98; // how much of the screen the loop may fill, so the robot never touches an edge
+      const fitPts = [];
+      for (let i = 0; i < 72; i++) {
+        const a = i * Math.PI / 36, x = LOOP.rx * Math.cos(a), z = LOOP.rz * Math.sin(a);
+        for (let j = 0; j < 8; j++) {
+          const b = j * Math.PI / 4, ox = LOOP.reach * Math.cos(b), oz = LOOP.reach * Math.sin(b);
+          fitPts.push(new THREE.Vector3(x + ox, 0, z + oz), new THREE.Vector3(x + ox, LOOP.height, z + oz));
+        }
+      }
+      const fitV = new THREE.Vector3();
+      function placeCamera(dist, elev) {
         camera.position.set(0, dist * Math.sin(elev), dist * Math.cos(elev));
         camera.lookAt(0, 0, 0);
+        camera.updateMatrixWorld();
+      }
+      function loopFits() {
+        return fitPts.every(p => { fitV.copy(p).project(camera); return Math.abs(fitV.x) <= FIT && Math.abs(fitV.y) <= FIT; });
+      }
+      function frameDesk() {
+        const aspect = window.innerWidth / window.innerHeight;
+        const k = THREE.MathUtils.clamp((1.3 - aspect) / 0.8, 0, 1); // 0 when wide, 1 when tall
+        const elev = VIEW.elev + (VIEW.steepElev - VIEW.elev) * k;
+        let dist = VIEW.dist;
+        placeCamera(dist, elev);
+        if (!loopFits()) { // step back just far enough
+          let near = dist, far = 60;
+          for (let i = 0; i < 24; i++) {
+            const mid = (near + far) / 2;
+            placeCamera(mid, elev);
+            if (loopFits()) far = mid; else near = mid;
+          }
+          dist = far;
+          placeCamera(dist, elev);
+        }
         // fog and the zoom-out limit keep the same distances beyond the desk as on a wide screen
         scene.fog.near = dist + 12;
         scene.fog.far = dist + 32;
-        if (controls) controls.maxDistance = Math.max(20, dist * 1.5);
+        if (controls) { controls.maxDistance = Math.max(20, dist * 1.5); controls.update(); }
       }
       let controls = null;
       frameDesk();
@@ -524,9 +554,13 @@
       controls.maxDistance = 20;
       controls.maxPolarAngle = Math.PI / 2.1;
       frameDesk();
-      // turning the phone or resizing the window reframes the desk, until someone moves the view
-      let viewMoved = false;
-      controls.addEventListener('start', () => { viewMoved = true; });
+      // Turning the phone or resizing the window reframes the desk, until someone actually moves
+      // the view. A touch or click starts the controls even when it's only a tap on a paper, so
+      // only a camera change while a finger or button is down counts.
+      let viewMoved = false, holding = false;
+      controls.addEventListener('start', () => { holding = true; });
+      controls.addEventListener('end', () => { holding = false; });
+      controls.addEventListener('change', () => { if (holding) viewMoved = true; });
 
       const texLoader = new THREE.TextureLoader();
 
@@ -874,7 +908,7 @@
           // A slow loop around the papers; it eases to a stop while you point at it.
           // Each wheel turns by how far its own contact point travels: the outside wheels a little
           // more than the inside ones on the bends, like the real skid-steer turn.
-          const RX = 4.0, RZ = 3.3, SPEED = 0.35;
+          const RX = LOOP.rx, RZ = LOOP.rz, SPEED = 0.35;
           const UP = new THREE.Vector3(0, 1, 0), qYaw = new THREE.Quaternion();
           let t = 0.9, speed = SPEED, lastYaw = null;
           robotTick = (dt) => {
