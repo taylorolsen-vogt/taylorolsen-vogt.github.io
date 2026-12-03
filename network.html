@@ -449,8 +449,26 @@
       scene.fog = new THREE.Fog(0xf5f4ef, 20, 40);
 
       const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.01, 100);
-      camera.position.set(0, 3.2, 7.5);
-      camera.lookAt(0, 0, 0);
+      // On a wide screen the camera sits at (0, 3.2, 7.5). A narrow, tall screen (a phone held
+      // upright) sees far less across at that distance, so the papers fell off the sides and the
+      // robot was out of view. There the camera steps back until the desk's width fits, and looks
+      // down a little more steeply so the extra height of the screen shows more of the desk.
+      const VIEW = { dist: Math.hypot(3.2, 7.5), elev: Math.atan2(3.2, 7.5), halfWidth: 3.6, steepElev: 0.72 };
+      function frameDesk() {
+        const aspect = window.innerWidth / window.innerHeight;
+        const halfFovX = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * aspect);
+        const dist = Math.max(VIEW.dist, VIEW.halfWidth / Math.tan(halfFovX));
+        const k = THREE.MathUtils.clamp((1.3 - aspect) / 0.8, 0, 1); // 0 when wide, 1 when tall
+        const elev = VIEW.elev + (VIEW.steepElev - VIEW.elev) * k;
+        camera.position.set(0, dist * Math.sin(elev), dist * Math.cos(elev));
+        camera.lookAt(0, 0, 0);
+        // fog and the zoom-out limit keep the same distances beyond the desk as on a wide screen
+        scene.fog.near = dist + 12;
+        scene.fog.far = dist + 32;
+        if (controls) controls.maxDistance = Math.max(20, dist * 1.5);
+      }
+      let controls = null;
+      frameDesk();
 
       const canvas = document.getElementById('c');
       const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -498,13 +516,17 @@
       scene.add(ground);
 
       // ── Orbit controls (scene orbit) ───────────────────────────────────
-      const controls = new OrbitControls(camera, renderer.domElement);
+      controls = new OrbitControls(camera, renderer.domElement);
       controls.target.set(0, 0, 0);
       controls.enableDamping = true;
       controls.dampingFactor = 0.06;
       controls.minDistance = 1;
       controls.maxDistance = 20;
       controls.maxPolarAngle = Math.PI / 2.1;
+      frameDesk();
+      // turning the phone or resizing the window reframes the desk, until someone moves the view
+      let viewMoved = false;
+      controls.addEventListener('start', () => { viewMoved = true; });
 
       const texLoader = new THREE.TextureLoader();
 
@@ -899,6 +921,7 @@
       window.addEventListener('resize', () => {
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
+        if (!viewMoved) frameDesk();
         renderer.setSize(window.innerWidth, window.innerHeight);
       });
     }
