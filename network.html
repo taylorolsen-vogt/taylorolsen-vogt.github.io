@@ -732,11 +732,95 @@
         makePaper({ size: 1.0, segments: 44, crumple: 0.13, seed: 27.4, px: 0.5, py: 0.04, pz: 1.9, rotY: -0.35, textureUrl: 'assets/gideon-icon-light.webp', inset: 0.07, project: { key: 'gideon', name: 'Gideon' } }),
       ];
 
+      // ── Mach 1 drives around the desk ────────────────────────────────────
+      // assets/mach-1.splat is a Gaussian splat of the real robot, made from a 28-second phone
+      // video (frames → COLMAP camera poses → Brush training → cropped to the robot, floor removed).
+      // In the file the robot stands on y = 0, centred, facing +z, about 1 unit tall.
+      // It loads after the desk; if it can't load, the desk works as before without it.
+      let robotTick = null;
+      (async () => {
+        try {
+          const GS = await import('https://cdn.jsdelivr.net/npm/@mkkellogg/gaussian-splats-3d@0.4.7/build/gaussian-splats-3d.module.min.js');
+          const splats = new GS.DropInViewer({
+            gpuAcceleratedSort: false,
+            sharedMemoryForWorkers: false, // GitHub Pages can't send the headers shared memory needs
+            dynamicScene: true,            // the robot moves every frame
+            sphericalHarmonicsDegree: 0,
+          });
+          await splats.addSplatScene('assets/mach-1.splat', { showLoadingUI: false, progressiveLoad: false });
+          scene.add(splats);
+          const robot = splats.getSplatScene(0);
+          const SCALE = 1.15;
+          robot.scale.setScalar(SCALE);
+
+          // A soft shadow under it, and an invisible box to point at or tap.
+          const sc = document.createElement('canvas');
+          sc.width = sc.height = 128;
+          const sg = sc.getContext('2d');
+          const grad = sg.createRadialGradient(64, 64, 8, 64, 64, 64);
+          grad.addColorStop(0, 'rgba(0,0,0,0.28)');
+          grad.addColorStop(1, 'rgba(0,0,0,0)');
+          sg.fillStyle = grad;
+          sg.fillRect(0, 0, 128, 128);
+          const shadow = new THREE.Mesh(
+            new THREE.PlaneGeometry(1.25 * SCALE, 1.25 * SCALE),
+            new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false })
+          );
+          shadow.rotation.x = -Math.PI / 2;
+          shadow.position.y = 0.003;
+          scene.add(shadow);
+          const hitBox = new THREE.Mesh(
+            new THREE.BoxGeometry(0.95 * SCALE, 1.0 * SCALE, 0.95 * SCALE),
+            new THREE.MeshBasicMaterial({ visible: false })
+          );
+          scene.add(hitBox);
+
+          const project = { key: 'mach1', name: 'Mach 1' };
+          const rc = new THREE.Raycaster();
+          const mp = new THREE.Vector2();
+          let hovered = false;
+          function hitsRobot(e) {
+            mp.x = (e.clientX / window.innerWidth) * 2 - 1;
+            mp.y = -(e.clientY / window.innerHeight) * 2 + 1;
+            rc.setFromCamera(mp, camera);
+            return rc.intersectObject(hitBox).length > 0;
+          }
+          window.addEventListener('pointermove', (e) => {
+            const was = hovered;
+            hovered = hitsRobot(e);
+            if (hovered && !was) showProject(project);
+            if (hovered !== was && controls.enabled) renderer.domElement.style.cursor = hovered ? 'pointer' : '';
+          });
+          renderer.domElement.addEventListener('click', (e) => { if (hitsRobot(e)) showProject(project); });
+          renderer.domElement.addEventListener('dblclick', (e) => { if (hitsRobot(e)) window.location.href = 'index.html#mach1'; });
+
+          // A slow loop around the papers; it eases to a stop while you point at it.
+          const RX = 4.0, RZ = 3.3, SPEED = 0.35;
+          let t = 0.9, speed = SPEED;
+          robotTick = (dt) => {
+            dt = Math.min(dt, 0.1);
+            speed += ((hovered ? 0 : SPEED) - speed) * Math.min(1, dt * 3);
+            const dx = -RX * Math.sin(t), dz = RZ * Math.cos(t);
+            t += (speed * dt) / Math.hypot(dx, dz);
+            const x = RX * Math.cos(t), z = RZ * Math.sin(t);
+            const yaw = Math.atan2(-RX * Math.sin(t), RZ * Math.cos(t));
+            robot.position.set(x, 0, z);
+            robot.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
+            shadow.position.set(x, 0.003, z);
+            hitBox.position.set(x, 0.5 * SCALE, z);
+            hitBox.rotation.y = yaw;
+          };
+        } catch (e) {
+          console.warn('Mach 1 could not load; the desk works without it.', e);
+        }
+      })();
+
       const clock = new THREE.Clock();
       function animate() {
         requestAnimationFrame(animate);
         const dt = clock.getDelta();
         papers.forEach(p => p.tick(dt));
+        if (robotTick) robotTick(dt);
         controls.update();
         renderer.render(scene, camera);
       }
