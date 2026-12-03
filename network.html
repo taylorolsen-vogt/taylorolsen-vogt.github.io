@@ -733,10 +733,18 @@
       ];
 
       // ── Mach 1 drives around the desk ────────────────────────────────────
-      // assets/mach-1.splat is a Gaussian splat of the real robot, made from a 28-second phone
-      // video (frames → COLMAP camera poses → Brush training → cropped to the robot, floor removed).
-      // In the file the robot stands on y = 0, centred, facing +z, about 1 unit tall.
+      // assets/mach-1/ is a Gaussian splat of the real robot, made from a 28-second phone video
+      // (frames → COLMAP camera poses → Brush training → cropped to the robot, levelled on its four
+      // wheels, floor removed). body.splat is the robot without its wheels; each wheel-*.splat is
+      // one wheel centred on its axle, so it can spin as the robot drives. In these units the robot
+      // stands on y = 0, faces +z (+x is its left side) and is about 1 unit tall.
       // It loads after the desk; if it can't load, the desk works as before without it.
+      const WHEELS = [ // axle centre (x, y, z) and radius, same units
+        { file: 'wheel-fl', x: -0.2503, y: 0.0614, z: 0.2166, r: 0.0614 },
+        { file: 'wheel-fr', x: 0.2349, y: 0.0591, z: 0.2311, r: 0.0591 },
+        { file: 'wheel-bl', x: -0.2363, y: 0.0627, z: -0.1775, r: 0.0627 },
+        { file: 'wheel-br', x: 0.2419, y: 0.0633, z: -0.1598, r: 0.0633 },
+      ];
       let robotTick = null;
       (async () => {
         try {
@@ -744,20 +752,24 @@
           const splats = new GS.DropInViewer({
             gpuAcceleratedSort: false,
             sharedMemoryForWorkers: false, // GitHub Pages can't send the headers shared memory needs
-            dynamicScene: true,            // the robot moves every frame
+            dynamicScene: true,            // the robot and its wheels move every frame
             sphericalHarmonicsDegree: 0,
           });
-          // Fetched here and handed over as a blob: GitHub Pages gzips the file, and the library's own
+          // Fetched here and handed over as blobs: GitHub Pages gzips the files, and the library's own
           // download reads the compressed Content-Length as the file size and fails.
-          const res = await fetch('assets/mach-1.splat');
-          if (!res.ok) throw new Error('assets/mach-1.splat: ' + res.status);
-          const splatUrl = URL.createObjectURL(await res.blob());
-          await splats.addSplatScene(splatUrl, { format: GS.SceneFormat.Splat, showLoadingUI: false, progressiveLoad: false });
-          URL.revokeObjectURL(splatUrl);
+          const names = ['body', ...WHEELS.map(w => w.file)];
+          const urls = await Promise.all(names.map(async (n) => {
+            const res = await fetch('assets/mach-1/' + n + '.splat');
+            if (!res.ok) throw new Error('assets/mach-1/' + n + '.splat: ' + res.status);
+            return URL.createObjectURL(await res.blob());
+          }));
+          await splats.addSplatScenes(urls.map(path => ({ path, format: GS.SceneFormat.Splat, progressiveLoad: false })), false);
+          urls.forEach(u => URL.revokeObjectURL(u));
           scene.add(splats);
-          const robot = splats.getSplatScene(0);
           const SCALE = 1.15;
-          robot.scale.setScalar(SCALE);
+          const robot = splats.getSplatScene(0);
+          const wheels = WHEELS.map((w, i) => ({ ...w, scene: splats.getSplatScene(i + 1), angle: 0 }));
+          [robot, ...wheels.map(w => w.scene)].forEach(o => o.scale.setScalar(SCALE));
 
           // A soft shadow under it, and an invisible box to point at or tap.
           const sc = document.createElement('canvas');
@@ -801,8 +813,12 @@
           renderer.domElement.addEventListener('dblclick', (e) => { if (hitsRobot(e)) window.location.href = 'index.html#mach1'; });
 
           // A slow loop around the papers; it eases to a stop while you point at it.
+          // Each wheel turns by how far its own contact point travels: the outside wheels a little
+          // more than the inside ones on the bends, like the real skid-steer turn.
           const RX = 4.0, RZ = 3.3, SPEED = 0.35;
-          let t = 0.9, speed = SPEED;
+          const UP = new THREE.Vector3(0, 1, 0), AXLE = new THREE.Vector3(1, 0, 0);
+          const qYaw = new THREE.Quaternion(), qSpin = new THREE.Quaternion(), off = new THREE.Vector3();
+          let t = 0.9, speed = SPEED, lastYaw = null;
           robotTick = (dt) => {
             dt = Math.min(dt, 0.1);
             speed += ((hovered ? 0 : SPEED) - speed) * Math.min(1, dt * 3);
@@ -810,8 +826,19 @@
             t += (speed * dt) / Math.hypot(dx, dz);
             const x = RX * Math.cos(t), z = RZ * Math.sin(t);
             const yaw = Math.atan2(-RX * Math.sin(t), RZ * Math.cos(t));
+            let dYaw = lastYaw === null ? 0 : yaw - lastYaw;
+            dYaw = Math.atan2(Math.sin(dYaw), Math.cos(dYaw));
+            lastYaw = yaw;
+            qYaw.setFromAxisAngle(UP, yaw);
             robot.position.set(x, 0, z);
-            robot.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
+            robot.quaternion.copy(qYaw);
+            for (const w of wheels) {
+              // ground distance this wheel covered: forward travel minus the turn's sideways share
+              w.angle += (speed * dt - dYaw * w.x * SCALE) / (w.r * SCALE);
+              off.set(w.x, w.y, w.z).multiplyScalar(SCALE).applyQuaternion(qYaw);
+              w.scene.position.set(x + off.x, off.y, z + off.z);
+              w.scene.quaternion.copy(qYaw).multiply(qSpin.setFromAxisAngle(AXLE, w.angle));
+            }
             shadow.position.set(x, 0.003, z);
             hitBox.position.set(x, 0.5 * SCALE, z);
             hitBox.rotation.y = yaw;
