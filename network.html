@@ -747,7 +747,13 @@
             dynamicScene: true,            // the robot moves every frame
             sphericalHarmonicsDegree: 0,
           });
-          await splats.addSplatScene('assets/mach-1.splat', { showLoadingUI: false, progressiveLoad: false });
+          // Fetched here and handed over as a blob: GitHub Pages gzips the file, and the library's own
+          // download reads the compressed Content-Length as the file size and fails.
+          const res = await fetch('assets/mach-1.splat');
+          if (!res.ok) throw new Error('assets/mach-1.splat: ' + res.status);
+          const splatUrl = URL.createObjectURL(await res.blob());
+          await splats.addSplatScene(splatUrl, { format: GS.SceneFormat.Splat, showLoadingUI: false, progressiveLoad: false });
+          URL.revokeObjectURL(splatUrl);
           scene.add(splats);
           const robot = splats.getSplatScene(0);
           const SCALE = 1.15;
