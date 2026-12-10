@@ -2,7 +2,7 @@
 // Each answer can offer one next step: open a project's panel (open), play the commercial (video),
 // filter the tiles (filter), scroll to a part of the landing page (go) or open Gideon's own site in a new tab (site). Each page turns these into buttons itself.
 // Gideon's own site: the panel's link and the chat's 'site' answers open it.
-const gideonSiteUrl = 'https://taylorolsen-vogt.github.io/gideon-site/';
+const gideonSiteUrl = 'https://gideonone.ai/';
 const hardwareAnswer = 'Hardware: Mach 1 is the working robot, and Power Beaming is research into sending power through the air.';
 const clientWorkAnswer = 'Taylor takes on client work through LIDI, a software and AI consultancy building websites, apps and AI systems. ResiLife, an iPhone app live on the App Store, is one client project on this page. To talk about a project or a role, email taylor.olsen@outlook.com or use the contact form.';
 const buildForYouAnswer = 'Mach 1 and the rest of the hardware on this page come out of Redstone Laboratories, the applied engineering lab Taylor runs. To ask about building something for you, email taylor.olsen@outlook.com or use the contact form with what you have in mind.';
