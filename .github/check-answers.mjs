@@ -18,6 +18,7 @@ const cases = [
   ['Will Gideon switch to a different AI if Claude refuses?', HANDOFF], ['What if Claude refuses to compare two documents?', HANDOFF],
   ['What if Claude can’t do a comparison in Gideon?', HANDOFF], ['What happens in Gideon if Claude can’t finish writing an API?', HANDOFF],
   ['What if Claude refuses to help configure a server in Gideon?', HANDOFF],
+  ['What if Claude refuses to update my server in Gideon?', HANDOFF], ['What if Claude refuses to compare it with another file in Gideon?', HANDOFF],
   ['What makes Gideon different when Claude refuses?', VS], ['How is Gideon different from Claude?', VS], ['Gideon vs Claude', VS],
   ['Can I use a local model in Gideon if my own Claude API key fails?', MODELS],
   ['Do I need a Claude account with Gideon if my own Claude subscription fails?', MODELS],
