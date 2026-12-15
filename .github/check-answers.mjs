@@ -1,0 +1,35 @@
+// Speak to Gideon: questions from past reviews and the answer each must get (the start of its text).
+// The answers are regexes and a fix for one question can quietly break another; this catches that.
+import fs from 'fs';
+const src = fs.readFileSync(new URL('../assets/gideon-answers.js', import.meta.url), 'utf8');
+const { gideonAnswers, gideonStart } = new Function(src + ';return {gideonAnswers, gideonStart}')();
+const answer = (q) => (gideonAnswers.find((x) => x.re.test(q)) || gideonStart).a;
+const LOGIN = 'This site has no accounts', CONFIRM = 'If you’ve just confirmed', HANDOFF = 'In the Gideon app, when the model',
+  VS = 'Gideon uses coding agents', MODELS = 'The Gideon app isn’t any one', LAUNCH = 'This site doesn’t give a launch',
+  GIDEON = 'I am Gideon', SLACK = 'Yes: with Slack connected', FORGE = 'FORGE is a 3D', MACH = 'Mach 1 is a home robot',
+  NOTHERE = 'That one isn’t on this site', NOMATCH = 'I only know about Taylor';
+const cases = [
+  ['I forgot my Gideon password', LOGIN], ['I can’t log in with my personal account', LOGIN],
+  ['I can’t log in to Gideon with my personal account after changing my Gmail address', LOGIN],
+  ['Slack won’t let me log in with my personal account. Can Gideon still read my channels?', SLACK],
+  ['I can’t log in with my Facebook account', NOMATCH], ['I confirmed my email, now what?', CONFIRM],
+  ['What if Claude refuses?', HANDOFF], ['What if Codex fails?', HANDOFF], ['What happens when Gideon\'s model refuses?', HANDOFF],
+  ['Will Gideon try different models if Claude refuses?', HANDOFF], ['Will Gideon try a different approach if Claude refuses?', HANDOFF],
+  ['Will Gideon switch to a different AI if Claude refuses?', HANDOFF], ['What if Claude refuses to compare two documents?', HANDOFF],
+  ['What if Claude can’t do a comparison in Gideon?', HANDOFF], ['What happens in Gideon if Claude can’t finish writing an API?', HANDOFF],
+  ['What if Claude refuses to help configure a server in Gideon?', HANDOFF],
+  ['What makes Gideon different when Claude refuses?', VS], ['How is Gideon different from Claude?', VS], ['Gideon vs Claude', VS],
+  ['Can I use a local model in Gideon if my own Claude API key fails?', MODELS],
+  ['Do I need a Claude account with Gideon if my own Claude subscription fails?', MODELS],
+  ['What if my own Claude server fails while I’m using Gideon?', MODELS],
+  ['Can I beta test Gideon?', LAUNCH], ['can I beta test it?', LAUNCH], ['When is Gideon launching?', LAUNCH],
+  ['Gideon, when will it be out?', LAUNCH], ['Can I join the Gideon beta test for Mach users?', LAUNCH],
+  ['Can I beta test my copy of Gideon?', LAUNCH], ['Can I beta test my way off the Gideon waitlist?', LAUNCH],
+  ['Can Gideon beta test my app?', GIDEON], ['Can I have Gideon beta test FORGE?', FORGE],
+  ['Can I have Gideon beta test the new version of FORGE?', FORGE], ['Can I have Gideon beta test MACH?', MACH],
+  ['Can Gideon beta test a robot?', MACH], ['Can I beta test AirRemote?', NOTHERE],
+];
+const bad = cases.filter(([q, want]) => !answer(q).startsWith(want));
+for (const [q, want] of bad) console.error(`Wrong answer for "${q}": wanted "${want}…", got "${answer(q).slice(0, 40)}…"`);
+if (bad.length) process.exit(1);
+console.log(`OK: Speak to Gideon gives the right answer to all ${cases.length} checked questions.`);
