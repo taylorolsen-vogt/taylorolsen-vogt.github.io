@@ -5,7 +5,7 @@ const src = fs.readFileSync(new URL('../assets/gideon-answers.js', import.meta.u
 const { gideonAnswers, gideonStart } = new Function(src + ';return {gideonAnswers, gideonStart}')();
 const answer = (q) => (gideonAnswers.find((x) => x.re.test(q)) || gideonStart).a;
 const LOGIN = 'This site has no accounts', CONFIRM = 'If you’ve just confirmed', HANDOFF = 'In the Gideon app, when the model',
-  VS = 'Gideon uses coding agents', MODELS = 'The Gideon app isn’t any one', LAUNCH = 'Gideon launches on February 1', GET = 'The Gideon apps aren’t out yet', NOMAC = 'An iPhone on its own is enough',
+  VS = 'Gideon uses coding agents', MODELS = 'The Gideon app isn’t any one', LAUNCH = 'Gideon launches on February 1', GET = 'You can get Gideon now', NOMAC = 'An iPhone on its own is enough',
   GIDEON = 'I am Gideon', SLACK = 'Yes: with Slack connected', FORGE = 'FORGE is a 3D', MACH = 'Mach 1 is a home robot', BUY = 'Mach 1, also called Maggie', MACH2 = 'This page only shows work', XYZ = 'xyzprint is a free',
   NOTHERE = 'That one isn’t on this site', NOMATCH = 'I only know about Taylor', LATEST = 'The latest, from';
 const cases = [
@@ -43,7 +43,7 @@ const cases = [
   ['Can I beta test Gideon?', LAUNCH], ['can I beta test it?', LAUNCH], ['When is Gideon launching?', LAUNCH],
   ['Gideon, when will it be out?', LAUNCH], ['Can I join the Gideon beta test for Mach users?', LAUNCH],
   ['Can I beta test my copy of Gideon?', LAUNCH], ['Can I beta test my way off the Gideon waitlist?', LAUNCH],
-  ['How much does Gideon cost?', GET], ['Is Gideon free?', GET], ['Can I download Gideon?', GET], ['Is Gideon on the App Store?', GET],
+  ['How much does Gideon cost?', GET], ['Is Gideon free?', GET], ['Can I download Gideon?', GET], ['Is Gideon on the App Store?', GET], ['Can I get Gideon for my Mac?', GET], ['Where do I download the Mac app for Gideon?', GET],
   ['Does Gideon need a Mac?', NOMAC], ['Can I use Gideon with just my iPhone?', NOMAC],
   ['Can Gideon beta test my app?', GIDEON], ['Can I have Gideon beta test FORGE?', FORGE],
   ['Can I have Gideon beta test the new version of FORGE?', FORGE], ['Can I have Gideon beta test MACH?', MACH],
