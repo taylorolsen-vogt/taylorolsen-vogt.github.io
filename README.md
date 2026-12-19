@@ -1,6 +1,8 @@
 # Portfolio
 
-Taylor Olsen-Vogt's public portfolio, served by GitHub Pages at https://taylorolsen-vogt.github.io.
+Taylor Olsen-Vogt's public portfolio, live at https://taylorolsen-vogt.com.
+
+GitHub Pages publishes it on every push to main; a small Cloudflare Worker (`.github/domain/`) serves those pages on the domain, and sends www there too. The old address, https://taylorolsen-vogt.github.io, forwards to the domain through a line at the top of each page. Changes can take about 10 minutes to show. Leave the custom domain field in the GitHub Pages settings empty: setting it would make the Worker loop.
 
 ## Pages
 - `index.html` – the landing page: bio, contact, and the filterable project-tile grid, with the Serious/Unserious toggle and the Speak to Gideon drawer. Each tile opens a project panel (picture, summary, facts, links); the write-ups live in the `projects` object near the end of the page's script, and `/#<key>` (for example `/#mach1`) opens a panel directly, even in a tab already showing the site; `/#hardware`, `/#software`, `/#marketing` and `/#venture` show the tiles with that filter on; `/#commercial` goes to the commercial.
