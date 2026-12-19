@@ -1287,7 +1287,7 @@ body.p-lock { overflow: hidden; }
     </details>
     <details>
       <summary>Is the robot on the Drive Mach 1 page real?</summary>
-      <p>It’s a 3D model made from the real robot’s measurements and the files its shell was printed from. “Look closer” also opens a 3D scan of the robot without its shell, made from photos. Visitors drive the model, not the robot itself. Kiki is based on Taylor’s toy poodle.</p>
+      <p>It’s a 3D model made from the real robot’s measurements and the files its shell was printed from. To see a scan of the real robot, select <a href="mach-1.html#closer">Look closer</a>, then “Take the shell off”. Visitors drive the model, not the robot itself. Kiki is based on Taylor’s toy poodle.</p>
     </details>
     <details>
       <summary>What is Gideon, and when does it launch?</summary>
@@ -1482,13 +1482,13 @@ const projects = {
     kicker: 'Hardware · Robotics', title: 'Mach 1 <em>“Maggie”</em>', status: 'Working prototype',
     img: 'assets/mach-1.jpg', alt: 'The Mach 1 robot: a black robot arm on a mobile base with cameras',
     text: ['On December 12, 2026, Mach 1 picked up a sock from an apartment floor and dropped it into a laundry basket in 69 seconds. The robot, nicknamed Maggie, did it on its own.',
+           'In Drive Mach 1, visitors can steer Maggie while Kiki, Taylor’s toy poodle, steals socks. The model uses the real robot’s measurements and the same files used to print its shell. Under “Look closer”, visitors can take the shell off to see a 3D scan made from 212 photos before the shell was printed.',
            'Maggie is a mobile robot with an arm and two cameras. It delivered its first socks in a practice area in November. By December, it could find a sock in an apartment, drive over and line up its arm for the pickup.',
            'To look around it raises its arm and swings it from side to side, scanning the floor with the camera on its wrist, then turns its body once to face what it found. Its head camera measures depth, and from that it keeps a 3D picture of what is around it. Every arm move is checked against that picture first, and the arm folds in before the wheels move.',
            'It can also steer while it rolls. It used to stop between moves; in December it learned to read the depth camera about eight times a second and keep driving as it adjusts its path.',
            'A sock it can\u2019t get is not a reason to stop: it tries another one, and if that fails too it turns or backs up and looks again. When something is in its way, it first asks whether it can pick the thing up or move it, and takes a closer look with its wrist camera: a sock becomes its next target, and a pet is left alone.',
            'Its shell was designed around the robot and 3D printed. It covers the electronics and leaves openings for the ports and the speaker.',
-           'It is a working prototype, run with someone nearby.',
-           'On the Drive Mach 1 page, Maggie tidies a virtual room. The 3D model combines a scan made from 28 seconds of phone video with separately modeled wheels.'],
+           'It is a working prototype, run with someone nearby.'],
     facts: [['Goes by', 'Maggie'], ['Type', 'Mobile manipulator'], ['Senses', 'Head depth camera and wrist camera'], ['First socks', 'Delivered on its own, Nov 2026'], ['One sock', 'Floor to basket in 69 seconds, Dec 2026'], ['Body', 'Custom 3D-printed shell'], ['Finished', 'December 2026']],
     links: [['Drive it in 3D', 'mach-1.html', true], ['Look closer', 'mach-1.html#closer']],
   },
