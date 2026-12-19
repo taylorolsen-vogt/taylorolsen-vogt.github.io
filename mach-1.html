@@ -8,12 +8,12 @@
   <link rel="icon" href="assets/favicon-32.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <title>Drive Mach 1 | Taylor Olsen-Vogt</title>
-  <meta name="description" content="Drive a 3D scan of Mach 1, the sock-collecting home robot built by Taylor Olsen-Vogt, and see how it works.">
+  <meta name="description" content="Drive a 3D model of Mach 1, the sock-collecting home robot built by Taylor Olsen-Vogt, and see how it works.">
   <link rel="canonical" href="https://taylorolsen-vogt.com/mach-1.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Taylor Olsen-Vogt">
   <meta property="og:title" content="Drive Mach 1">
-  <meta property="og:description" content="A real robot that picks up socks, scanned in 3D. Drive it, or watch it tidy up by itself.">
+  <meta property="og:description" content="A real robot that picks up socks, in 3D. Drive it, or watch it tidy up by itself.">
   <meta property="og:url" content="https://taylorolsen-vogt.com/mach-1.html">
   <meta property="og:image" content="https://taylorolsen-vogt.com/assets/mach-1.jpg">
   <meta property="og:image:alt" content="The Mach 1 robot: a black robot arm on a mobile base with cameras">
@@ -254,6 +254,8 @@
     #look .btns { border: 0; border-top: 1px solid var(--ink); }
     #look .btn { flex: 1; padding: 0 0.6rem; }
 
+    #shellBtn { width: 100%; border-top: 1px solid var(--ink); font-variant-numeric: tabular-nums; }
+
     .dot { position: fixed; left: -16px; top: -16px; width: 32px; height: 32px; z-index: 40; border: 0; background: none; cursor: pointer; display: none; }
     .dots .dot { display: block; }
     .dot::before { content: ''; position: absolute; inset: 9px; border-radius: 50%; background: var(--white); border: 2px solid var(--ink); box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.55); transition: transform 0.15s; }
@@ -303,7 +305,7 @@
 
   <header class="intro">
     <h1>Drive Mach 1.</h1>
-    <p>A robot Taylor built to pick up socks. This is a 3D scan of the real one, doing its job.</p>
+    <p>A robot Taylor built to pick up socks. Help it tidy up, and watch out for Kiki.</p>
   </header>
 
   <div class="tally">
@@ -311,7 +313,7 @@
     <span id="pips" role="img" aria-label="0 of 5 socks in the basket"><svg class="pip" viewBox="0 0 22 26" aria-hidden="true"><path d="M5 2h8v11c0 2 6 3 6 7 0 3-2 4-5 4H9c-4 0-5-2-5-5z"/></svg><svg class="pip" viewBox="0 0 22 26" aria-hidden="true"><path d="M5 2h8v11c0 2 6 3 6 7 0 3-2 4-5 4H9c-4 0-5-2-5-5z"/></svg><svg class="pip" viewBox="0 0 22 26" aria-hidden="true"><path d="M5 2h8v11c0 2 6 3 6 7 0 3-2 4-5 4H9c-4 0-5-2-5-5z"/></svg><svg class="pip" viewBox="0 0 22 26" aria-hidden="true"><path d="M5 2h8v11c0 2 6 3 6 7 0 3-2 4-5 4H9c-4 0-5-2-5-5z"/></svg><svg class="pip" viewBox="0 0 22 26" aria-hidden="true"><path d="M5 2h8v11c0 2 6 3 6 7 0 3-2 4-5 4H9c-4 0-5-2-5-5z"/></svg></span>
   </div>
 
-  <div id="loading">Waking up Mach 1 <span id="loadPct">0%</span></div>
+  <div id="loading">Waking up Mach 1…</div>
 
   <div class="dock">
     <div id="say" role="status"></div>
@@ -343,7 +345,7 @@
 
   <section id="look" aria-label="How Mach 1 works" hidden>
     <div class="tabs" role="tablist" aria-label="Parts of the robot">
-      <button type="button" role="tab" data-part="all" aria-selected="true">The scan</button>
+      <button type="button" role="tab" data-part="all" aria-selected="true">The robot</button>
       <button type="button" role="tab" data-part="arm" aria-selected="false">Arm</button>
       <button type="button" role="tab" data-part="wrist" aria-selected="false">Wrist camera</button>
       <button type="button" role="tab" data-part="depth" aria-selected="false">Depth camera</button>
@@ -351,13 +353,15 @@
       <button type="button" role="tab" data-part="shell" aria-selected="false">Shell</button>
     </div>
     <div class="words" aria-live="polite">
-      <div data-text="all"><h2>A phone video, in 3D</h2><p>This is the real robot, rebuilt from a 28-second phone video. The scan is cut at the shoulder and elbow so the arm can bend. Only the wheels are modelled, so they can spin cleanly.</p></div>
+      <div data-text="all"><h2>The finished robot</h2><p>This model uses the real robot’s measurements and the files its shell was printed from. The shell came later: take it off to see a 3D scan of the robot underneath.</p></div>
+      <div data-text="scan" hidden><h2>Under the shell</h2><p>This is a 3D scan of the real robot, made from about 200 photos in December 2026, before its shell was printed. It stops partway along the arm.</p></div>
       <div data-text="arm" hidden><h2>It checks before it moves</h2><p>Every arm move is checked against a 3D picture of what’s around the robot. The arm folds in before the wheels move.</p></div>
       <div data-text="wrist" hidden><h2>Finding the sock</h2><p>It raises its arm and swings it from side to side, scanning the floor with this camera. If something is in the way, it uses it to take a closer look: a sock becomes the next target, and a pet is left alone.</p></div>
       <div data-text="depth" hidden><h2>Knowing what’s around it</h2><p>This camera measures depth. The robot reads it about eight times a second, so it can steer while it rolls instead of stopping between moves.</p></div>
       <div data-text="wheels" hidden><h2>Rollers on the rim</h2><p>These are mecanum wheels. The angled rollers let the robot slide sideways as well as drive and turn, which helps it square up to a sock.</p></div>
-      <div data-text="shell" hidden><h2>It has a shell now</h2><p>This scan shows the robot without it. The finished one has a 3D-printed shell designed around it, covering the electronics, with openings for the ports and the speaker.</p></div>
+      <div data-text="shell" hidden><h2>Designed around it</h2><p>The shell was designed around the robot and 3D printed. It covers the electronics, with openings for the ports and the speaker. The bin on the back sits on four pegs.</p></div>
     </div>
+    <button class="btn" id="shellBtn" type="button" aria-pressed="false">Take the shell off</button>
     <div class="btns">
       <button class="btn main" id="lookClose" type="button">Back to the socks</button>
       <a class="btn" href="index.html#mach1">The full story</a>
@@ -367,7 +371,7 @@
   <!-- Shown instead of the 3D room when this browser can't draw it -->
   <main id="fallback">
     <img src="assets/mach-1.jpg" width="896" height="1195" alt="The Mach 1 robot: a black robot arm on a mobile base with cameras">
-    <p>Mach 1 is a robot Taylor built to pick up socks. This page lets you drive a 3D scan of it, but the 3D didn’t load in this browser.</p>
+    <p>Mach 1 is a robot Taylor built to pick up socks. This page lets you drive a 3D model of it, but the 3D didn’t load in this browser.</p>
     <a class="btn" href="index.html#mach1">Read about Mach 1</a>
   </main>
 
@@ -377,7 +381,7 @@
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
     } }
   </script>
-  <script type="module" src="assets/mach-1/drive.js"></script>
+  <script type="module" src="assets/mach-1/drive.js?v=54210ac9"></script>
   <script>
     // If the 3D room hasn't started by the time the page has loaded, show the plain version.
     window.addEventListener('load', () => {

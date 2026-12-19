@@ -15,6 +15,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { stamp } from './stamp.mjs';
 
 const FINISHED = new Set([
   'mach1', 'archive', 'gideon', 'forge', 'xyzprint', 'resilife', 'quotes', 'pb', 'redstone', 'lidi',
@@ -135,8 +136,11 @@ for (const file of ['index.html', 'mach-1.html']) {
   });
 }
 
+// --- Drive Mach 1's files: new contents need a new address, or returning visitors get the old ones ---
+for (const file of stamp(false)) problems.push(`${file}: loads a file that has changed. Run: node .github/stamp.mjs`);
+
 if (problems.length) {
-  console.error(`The site would show something that isn't finished (${problems.length} problem${problems.length > 1 ? 's' : ''}):\n`);
+  console.error(`The site isn't ready to publish (${problems.length} problem${problems.length > 1 ? 's' : ''}):\n`);
   for (const p of problems) console.error('- ' + p);
   process.exit(1);
 }

@@ -1,7 +1,9 @@
-// Drive Mach 1: the robot's scan in a small 3D room, with five socks, a laundry basket and a cat.
-// Used by mach-1.html. README.md explains how the scan was made and how the arm bends.
+// Drive Mach 1: the robot in a small 3D room, with five socks, a laundry basket and Kiki the poodle.
+// Used by mach-1.html. README.md explains the model and the scan.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { buildRobot, SHOULDER, UPPER, GRIP_LENGTH } from './robot.js?v=05acf4d8';
+import { buildKiki } from './kiki.js?v=43fc8e15';
 
 const $ = (id) => document.getElementById(id);
 const clamp = THREE.MathUtils.clamp;
@@ -16,30 +18,17 @@ function webglAvailable() {
   } catch (e) { return false; }
 }
 
-// ── The robot's measurements ─────────────────────────────────────────────────
-// In the scan's own units: it stands on y = 0, faces +z and is about 1 unit tall.
-const SCALE = 1.15;
-const SHOULDER = { y: 0.459, z: 0.178 }, ELBOW = { y: 0.816, z: 0.068 };
-const GRIP = { y: 0.90, z: 0.62 };           // between the gripper's fingers, as scanned
-const CUT = { turret: 0.30, upper: 0.455, fore: 0.80 }; // heights where the scan is cut into moving parts
-const L1 = Math.hypot(ELBOW.z - SHOULDER.z, ELBOW.y - SHOULDER.y);
-const L2 = Math.hypot(GRIP.z - ELBOW.z, GRIP.y - ELBOW.y);
-const REST_U = Math.atan2(ELBOW.z - SHOULDER.z, ELBOW.y - SHOULDER.y); // angles from straight up, towards +z
-const REST_F = Math.atan2(GRIP.z - ELBOW.z, GRIP.y - ELBOW.y);
-// Where the gripper goes, in the same units
+// ── The robot's measurements, in millimetres (see robot.js) ──────────────────
+const SCALE = 0.002; // room units per millimetre
+const L1 = Math.hypot(UPPER.z, UPPER.y), L2 = GRIP_LENGTH, LEAN = Math.atan2(UPPER.z, UPPER.y);
+// Where the gripper goes: height, and distance ahead of the robot's centre
 const POSE = {
-  rest: { y: GRIP.y, z: GRIP.z },
-  drive: { y: 0.83, z: 0.52 },
-  floor: { y: 0.07, z: 0.64 },
-  basket: { y: 0.84, z: 0.78 },
+  rest: { y: 484, z: 302 },
+  drive: { y: 452, z: 262 },
+  floor: { y: 42, z: 350 },
+  basket: { y: 470, z: 425 },
 };
-const WHEELS = [ // axle centre, radius and width from the scan; hand: which way the rollers lean
-  { x: -0.2059, y: 0.084, z: 0.1917, r: 0.084, w: 0.115, hand: 1 },
-  { x: 0.1876, y: 0.084, z: 0.2037, r: 0.084, w: 0.115, hand: -1 },
-  { x: -0.1916, y: 0.084, z: -0.185, r: 0.084, w: 0.115, hand: -1 },
-  { x: 0.1993, y: 0.084, z: -0.1979, r: 0.084, w: 0.115, hand: 1 },
-];
-const SCAN = { url: 'assets/mach-1/body.splat', bytes: 5678816 };
+const SCAN = { url: 'assets/mach-1/scan.splat?v=abc85695', bytes: 10258208 };
 
 const SOCKS = [ // colour, stripe, heel and toe
   ['#b9a3d6', '#f4eefb', '#7d62a8'],
@@ -200,264 +189,170 @@ function start() {
         x = (Math.random() * 2 - 1) * ROOM.x; z = (Math.random() * 2 - 1) * ROOM.z;
         const ease = tries++ > 200 ? 0.5 : 1; // never loop forever in a small room
         ok = Math.hypot(x - BASKET.x, z - BASKET.z) > 1.5 && Math.hypot(x - bot.x, z - bot.z) > 1.2 * ease &&
-          Math.hypot(x - cat.x, z - cat.z) > 0.9 * ease && placed.every((p) => Math.hypot(x - p[0], z - p[1]) > 0.95 * ease);
+          Math.hypot(x - dog.x, z - dog.z) > 0.9 * ease && placed.every((p) => Math.hypot(x - p[0], z - p[1]) > 0.95 * ease);
       } while (!ok && tries < 500);
       placed.push([x, z]);
       lay(s, x, z, Math.random() * Math.PI * 2);
     }
   }
 
-  // ── The cat ────────────────────────────────────────────────────────────────
-  const cat = { x: tall ? -1.1 : -2.2, z: tall ? -1.7 : -1.1, yaw: 0.7, to: null, t: 0, walk: 0, hop: 0, met: false };
-  {
-    const fur = new THREE.MeshStandardMaterial({ color: 0xe0a063, roughness: 0.95 });
-    const cream = new THREE.MeshStandardMaterial({ color: 0xfbeedd, roughness: 0.95 });
-    const ink = new THREE.MeshStandardMaterial({ color: 0x1d1a1a, roughness: 0.4 });
-    const pink = new THREE.MeshStandardMaterial({ color: 0xd98d86, roughness: 0.8 });
-    const g = cat.group = new THREE.Group();
-    const part = (parent, geo, mat, x, y, z, sx = 1, sy = 1, sz = 1) => {
-      const m = new THREE.Mesh(geo, mat);
-      m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.castShadow = true;
-      parent.add(m);
-      return m;
-    };
-    const ball = new THREE.SphereGeometry(1, 24, 18);
-    cat.body = new THREE.Group();
-    g.add(cat.body);
-    part(cat.body, ball, fur, 0, 0.17, -0.02, 0.115, 0.115, 0.19);
-    part(cat.body, ball, cream, 0, 0.16, 0.1, 0.075, 0.085, 0.085);
-    cat.head = new THREE.Group();
-    cat.head.position.set(0, 0.31, 0.16);
-    cat.body.add(cat.head);
-    part(cat.head, ball, fur, 0, 0, 0, 0.1, 0.088, 0.088);
-    part(cat.head, ball, cream, 0, -0.03, 0.06, 0.048, 0.034, 0.04);
-    part(cat.head, ball, pink, 0, -0.013, 0.098, 0.011, 0.008, 0.008);
-    for (const s of [-1, 1]) {
-      part(cat.head, ball, ink, s * 0.04, 0.012, 0.078, 0.012, 0.017, 0.01);
-      const ear = part(cat.head, new THREE.ConeGeometry(0.038, 0.075, 4), fur, s * 0.06, 0.087, 0);
-      ear.rotation.set(0, Math.PI / 4, -s * 0.22);
-      ear.scale.z = 0.6;
+  // ── Kiki ───────────────────────────────────────────────────────────────────
+  // She sits and watches, keeps clear of the robot, and every so often steals a sock.
+  const DOG = { x: tall ? -1.1 : -2.2, z: tall ? -1.7 : -1.1 };
+  const dog = { ...DOG, yaw: 0.7, to: null, sock: null, walk: 0, hop: 0, next: 7, tilt: 0, met: false, stole: false };
+  const kiki = buildKiki();
+  kiki.group.scale.setScalar(1.12);
+  scene.add(kiki.group);
+  function spotAwayFrom(x0, z0) {
+    let best = null, far = -1;
+    for (let i = 0; i < 16; i++) {
+      const x = (Math.random() * 2 - 1) * ROOM.x, z = (Math.random() * 2 - 1) * ROOM.z;
+      if (Math.hypot(x - BASKET.x, z - BASKET.z) < 1.5) continue;
+      const d = Math.hypot(x - x0, z - z0);
+      if (d > far) { far = d; best = { x, z }; }
     }
-    cat.legs = [[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([sx, sz], i) => {
-      const hip = new THREE.Group();
-      hip.position.set(sx * 0.06, 0.13, sz * 0.11);
-      g.add(hip);
-      part(hip, new THREE.CapsuleGeometry(0.026, 0.07, 4, 10), i < 2 ? cream : fur, 0, -0.065, 0);
-      return hip;
-    });
-    cat.tail = [];
-    let at = cat.body, pos = [0, 0.2, -0.19];
-    for (let i = 0; i < 7; i++) {
-      const j = new THREE.Group();
-      j.position.set(...pos);
-      at.add(j);
-      part(j, ball, i > 4 ? cream : fur, 0, 0, -0.022, 0.026, 0.026, 0.04);
-      cat.tail.push(j);
-      at = j; pos = [0, 0, -0.045];
-    }
-    scene.add(g);
+    return best;
   }
-  function catTick(dt, time) {
-    const dx = bot.x - cat.x, dz = bot.z - cat.z, d = Math.hypot(dx, dz);
-    cat.t -= dt;
-    if (d < 1.05 && !cat.to && bot.ready) {
-      // Too close: it gets up and trots to the free spot furthest from the robot.
-      let best = null, far = -1;
-      for (let i = 0; i < 14; i++) {
-        const x = (Math.random() * 2 - 1) * ROOM.x, z = (Math.random() * 2 - 1) * ROOM.z;
-        if (Math.hypot(x - BASKET.x, z - BASKET.z) < 1.3) continue;
-        const s = Math.hypot(x - bot.x, z - bot.z);
-        if (s > far) { far = s; best = { x, z }; }
-      }
-      cat.to = best;
-      cat.hop = 1;
-      if (mode === 'manual' && !cat.met) { cat.met = true; say('Pets are left alone. That’s a real rule.', 3.2); }
+  function dropIt() {
+    const s = dog.sock;
+    dog.sock = null;
+    dog.next = 9 + Math.random() * 6;
+    if (s) lay(s, clamp(dog.x, -ROOM.x, ROOM.x), clamp(dog.z, -ROOM.z, ROOM.z), dog.yaw);
+  }
+  function dogTick(dt, time) {
+    const dx = bot.x - dog.x, dz = bot.z - dog.z, d = Math.hypot(dx, dz);
+    const playing = bot.ready && mode !== 'look' && !round.done;
+    if (dog.sock && d < 1.15) { dropIt(); dog.to = null; }     // caught: she lets go and runs
+    if (d < 1.05 && !dog.to && bot.ready) {
+      dog.to = spotAwayFrom(bot.x, bot.z);
+      dog.hop = 1;
+      if (mode === 'manual' && !dog.met) { dog.met = true; say('Kiki gets right of way. Mach 1 leaves pets alone.', 3.2); }
     }
-    if (cat.to) {
-      let tx = cat.to.x - cat.x, tz = cat.to.z - cat.z;
+    if (playing && !dog.to && !dog.sock && (dog.next -= dt) <= 0) {
+      const s = socks.filter((k) => k.state === 'floor' && Math.hypot(k.x - bot.x, k.z - bot.z) > 1.7)
+        .sort((a, b) => Math.hypot(a.x - dog.x, a.z - dog.z) - Math.hypot(b.x - dog.x, b.z - dog.z))[0];
+      if (s) dog.to = { x: s.x, z: s.z, steal: s }; else dog.next = 2;
+    }
+    if (dog.to && dog.to.steal && dog.to.steal.state !== 'floor') { dog.to = null; dog.next = 4; } // the robot got there first
+    if (dog.to) {
+      let tx = dog.to.x - dog.x, tz = dog.to.z - dog.z;
       const left = Math.hypot(tx, tz);
-      if (left < 0.1) cat.to = null;
-      else {
+      if (left < 0.16) {
+        const s = dog.to.steal;
+        if (s) {
+          s.state = 'dog'; dog.sock = s;
+          dog.to = spotAwayFrom(bot.x, bot.z);
+          if (mode === 'manual' && !dog.stole) { dog.stole = true; say('Kiki took a sock. Get close and she’ll drop it.', 3.6); }
+        } else { if (dog.sock) dropIt(); dog.to = null; }
+      } else {
         tx /= left; tz /= left;
-        const bx = cat.x - BASKET.x, bz = cat.z - BASKET.z, bd = Math.hypot(bx, bz);
+        const bx = dog.x - BASKET.x, bz = dog.z - BASKET.z, bd = Math.hypot(bx, bz) || 1;
         if (bd < 0.95) { tx += (bx / bd) * 1.2; tz += (bz / bd) * 1.2; }
         if (d < 1.2 && d > 0.01) { tx -= (dx / d) * 0.9; tz -= (dz / d) * 0.9; }
-        const n = Math.hypot(tx, tz) || 1, sp = 1.5 * dt;
-        cat.x = clamp(cat.x + (tx / n) * sp, -ROOM.x - 0.4, ROOM.x + 0.4);
-        cat.z = clamp(cat.z + (tz / n) * sp, -ROOM.z - 0.4, ROOM.z + 0.4);
-        cat.yaw += wrap(Math.atan2(tx, tz) - cat.yaw) * Math.min(1, dt * 9);
+        const n = Math.hypot(tx, tz) || 1, sp = (dog.sock ? 1.35 : 1.7) * dt;
+        dog.x = clamp(dog.x + (tx / n) * sp, -ROOM.x - 0.4, ROOM.x + 0.4);
+        dog.z = clamp(dog.z + (tz / n) * sp, -ROOM.z - 0.4, ROOM.z + 0.4);
+        dog.yaw += wrap(Math.atan2(tx, tz) - dog.yaw) * Math.min(1, dt * 10);
       }
     }
-    cat.walk += ((cat.to ? 1 : 0) - cat.walk) * Math.min(1, dt * 8);
-    cat.hop = Math.max(0, cat.hop - dt * 3);
-    const sit = 1 - cat.walk;
-    cat.group.position.set(cat.x, Math.sin(cat.hop * Math.PI) * 0.12, cat.z);
-    cat.group.rotation.y = cat.yaw;
-    cat.body.rotation.x = -0.5 * sit;
-    cat.body.position.set(0, -0.015 * sit, -0.03 * sit);
-    cat.legs.forEach((l, i) => {
-      l.rotation.x = Math.sin(time * 15 + (i % 3 ? Math.PI : 0)) * 0.7 * cat.walk - (i > 1 ? 1.1 * sit : 0);
-      l.position.y = 0.13 - (i > 1 ? 0.075 * sit : 0);
+    dog.walk += ((dog.to ? 1 : 0) - dog.walk) * Math.min(1, dt * 8);
+    dog.hop = Math.max(0, dog.hop - dt * 3);
+    const sit = 1 - dog.walk, k = kiki, gait = time * 17;
+    k.group.position.set(dog.x, Math.sin(dog.hop * Math.PI) * 0.14 + Math.abs(Math.sin(gait)) * 0.03 * dog.walk, dog.z);
+    k.group.rotation.y = dog.yaw;
+    k.body.rotation.x = -0.5 * sit;
+    k.body.position.set(0, -0.045 * sit, -0.005 * sit);
+    k.legs.forEach((l, i) => {
+      l.rotation.x = Math.sin(gait + (i % 3 ? Math.PI : 0)) * 0.75 * dog.walk - (i > 1 ? 1.25 * sit : 0);
+      l.position.y = 0.18 - (i > 1 ? 0.125 * sit : 0);
     });
-    cat.tail.forEach((j, i) => {
-      j.rotation.x = (i ? 0.2 : 0.35) * cat.walk + (i ? 0.02 : 0.45) * sit;
-      j.rotation.y = calm ? 0.2 : Math.sin(time * 1.7 - i * 0.55) * (0.12 + 0.12 * sit);
-    });
-    const look = clamp(wrap(Math.atan2(dx, dz) - cat.yaw), -1.1, 1.1) * sit; // it keeps an eye on the robot
-    cat.head.rotation.y += (look - cat.head.rotation.y) * Math.min(1, dt * 4);
-    cat.head.rotation.x = 0.5 * sit;
+    const glad = dog.walk > 0.5 || d < 2 ? 1 : 0.4;
+    k.tail.rotation.z = calm ? 0 : Math.sin(time * (8 + glad * 12)) * 0.5 * glad;
+    k.tail.rotation.x = 0.3 * sit;
+    const look = clamp(wrap(Math.atan2(dx, dz) - dog.yaw), -1.1, 1.1) * sit; // she keeps an eye on the robot
+    k.head.rotation.y += (look - k.head.rotation.y) * Math.min(1, dt * 4);
+    k.head.rotation.x = 0.5 * sit - (dog.sock ? 0.15 : 0);
+    dog.tilt += ((!calm && sit > 0.9 && Math.sin(time * 0.7) > 0.55 ? 0.38 : 0) - dog.tilt) * Math.min(1, dt * 5); // a puzzled tilt
+    k.head.rotation.z = dog.tilt;
+    k.ears.forEach((e, i) => { e.rotation.z = (i ? 1 : -1) * (0.1 + Math.abs(Math.sin(gait)) * 0.5 * dog.walk); });
+    k.tongue.visible = !dog.sock;
   }
 
   // ── Mach 1 ─────────────────────────────────────────────────────────────────
   const bot = {
     ready: false, x: 0, z: 0.3, yaw: 0.6, vx: 0, vz: 0, w: 0, yawWas: 0.6,
-    arm: { ...POSE.rest, pan: 0 }, want: POSE.rest, wantPan: 0,
+    arm: { ...POSE.rest, pan: 0, open: 0 }, want: POSE.rest, wantPan: 0,
     holding: null, job: null, scan: 0,
   };
   const rig = new THREE.Group();                 // the whole robot, on the floor
   rig.scale.setScalar(SCALE);
   scene.add(rig);
-  // Joints, each sitting at its own pivot; `zero` puts the scan's origin back where it was.
-  const joint = (parent, y, z, py = 0, pz = 0) => {
-    const j = new THREE.Group(), zero = new THREE.Group();
-    j.position.set(0, y - py, z - pz);
-    zero.position.set(0, -y, -z);
-    j.add(zero); parent.add(j);
-    return { j, zero };
-  };
-  const baseZero = new THREE.Group();
-  rig.add(baseZero);
-  const pan = joint(rig, 0, SHOULDER.z);
-  const upper = joint(pan.j, SHOULDER.y, SHOULDER.z, 0, SHOULDER.z);
-  const fore = joint(upper.j, ELBOW.y, ELBOW.z, SHOULDER.y, SHOULDER.z);
-  const gripAt = new THREE.Group();
-  gripAt.position.set(0, GRIP.y, GRIP.z);
-  fore.zero.add(gripAt);
-
-  // The scan can't cast a shadow itself, so plain shapes nobody sees cast it.
-  {
-    const unseen = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
-    const cast = (parent, geo, x, y, z, rx = 0) => {
-      const m = new THREE.Mesh(geo, unseen);
-      m.position.set(x, y, z); m.rotation.x = rx; m.castShadow = true;
-      parent.add(m);
-    };
-    cast(baseZero, new THREE.BoxGeometry(0.26, 0.11, 0.6), 0, 0.14, 0);
-    cast(pan.zero, new THREE.BoxGeometry(0.15, 0.22, 0.1), 0, 0.35, 0.19);
-    cast(upper.zero, new THREE.BoxGeometry(0.08, L1, 0.04), 0, (SHOULDER.y + ELBOW.y) / 2, (SHOULDER.z + ELBOW.z) / 2, REST_U);
-    cast(fore.zero, new THREE.BoxGeometry(0.035, 0.035, 0.4), 0, 0.88, 0.27);
-    cast(fore.zero, new THREE.BoxGeometry(0.09, 0.07, 0.2), 0, 0.9, 0.57);
-  }
-
-  // The video saw the wheels in shadow from too few sides to spin cleanly, so they are modelled:
-  // mecanum wheels, placed and sized from the scan, with nine rollers leaning 45° round the rim.
-  function makeWheel(r, width, hand) {
-    const group = new THREE.Group(); // turns about its x axis, the axle
-    const rubber = new THREE.MeshStandardMaterial({ color: 0x18181a, roughness: 0.85 });
-    const metal = new THREE.MeshStandardMaterial({ color: 0x9a9ca2, roughness: 0.45, metalness: 0.6 });
-    const dark = new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.6, metalness: 0.4 });
-    const white = new THREE.MeshStandardMaterial({ color: 0xe8e8e4, roughness: 0.6 });
-    const add = (geo, mat, setup) => { const m = new THREE.Mesh(geo, mat); setup(m); m.castShadow = true; group.add(m); };
-    for (const sx of [-1, 1]) {
-      add(new THREE.CylinderGeometry(0.74 * r, 0.74 * r, 0.06 * width, 28), metal,
-        (m) => { m.rotation.z = Math.PI / 2; m.position.x = sx * 0.44 * width; });
-    }
-    add(new THREE.CylinderGeometry(0.3 * r, 0.3 * r, 1.04 * width, 20), dark, (m) => { m.rotation.z = Math.PI / 2; });
-    const N = 9, rr = 0.25 * r, len = 0.95 * width;
-    for (let i = 0; i < N; i++) {
-      const phi = (i / N) * Math.PI * 2;
-      const radial = new THREE.Vector3(0, Math.cos(phi), Math.sin(phi));
-      const tangent = new THREE.Vector3(0, -Math.sin(phi), Math.cos(phi));
-      const axis = new THREE.Vector3(1, 0, 0).addScaledVector(tangent, hand).normalize();
-      const centre = radial.clone().multiplyScalar(r - rr);
-      add(new THREE.CapsuleGeometry(rr, len - 2 * rr, 4, 12), rubber,
-        (m) => { m.position.copy(centre); m.quaternion.setFromUnitVectors(UP, axis); });
-      for (const e of [-1, 1]) {
-        add(new THREE.SphereGeometry(0.075 * r, 8, 6), white,
-          (m) => { m.position.copy(centre).addScaledVector(axis, e * (len / 2 - 0.4 * rr)).addScaledVector(radial, -0.55 * rr); });
-      }
-    }
-    return group;
-  }
-  const wheels = WHEELS.map((w) => {
-    const spin = makeWheel(w.r, w.w, w.hand);
-    spin.position.set(w.x, w.y, w.z);
-    rig.add(spin);
-    return { ...w, spin };
-  });
-  rig.visible = false;
-
-  // The scan, cut at the shoulder and elbow into four parts that move on their own.
-  let parts = [];
-  const partRigs = [baseZero, pan.zero, upper.zero, fore.zero];
+  let model = null, wheels = [];
   async function loadRobot() {
+    model = await buildRobot(renderer);
+    wheels = model.wheels;
+    rig.add(model.root);
+    poseArm();
+    bot.ready = true;
+  }
+
+  // The scan of the robot without its shell: fetched only when someone asks to see it, then shown
+  // in the model's place.
+  let scan = null, scanOn = false;
+  async function loadScan(progress) {
     const GS = await import('https://cdn.jsdelivr.net/npm/@mkkellogg/gaussian-splats-3d@0.4.7/build/gaussian-splats-3d.module.min.js');
     // Fetched here, not by the library: GitHub Pages gzips the file, and the library reads the
     // compressed Content-Length as the file size and fails.
     const res = await fetch(SCAN.url);
     if (!res.ok) throw new Error(SCAN.url + ': ' + res.status);
     const reader = res.body.getReader(), chunks = [];
-    let got = 0;
-    for (;;) {
+    for (let got = 0; ;) {
       const { done, value } = await reader.read();
       if (done) break;
       chunks.push(value); got += value.length;
-      $('loadPct').textContent = Math.min(99, Math.round((got / SCAN.bytes) * 100)) + '%';
-    }
-    const all = new Uint8Array(got);
-    let o = 0;
-    for (const c of chunks) { all.set(c, o); o += c.length; }
-    // 32 bytes a splat; its position comes first, as three floats
-    const rows = Math.floor(got / 32), f = new Float32Array(all.buffer);
-    const partOf = (i) => {
-      const y = f[i * 8 + 1], z = f[i * 8 + 2];
-      return y > CUT.fore ? 3 : y > CUT.upper ? 2 : y > CUT.turret && z > 0.07 ? 1 : 0;
-    };
-    // Faint stray specks the video left in the air round the robot; they'd swing about with it
-    const stray = (i) => {
-      const x = Math.abs(f[i * 8]), y = f[i * 8 + 1], z = f[i * 8 + 2];
-      return x > 0.2 || z < -0.42 || z > 0.72 || (y > 0.32 && (z < 0.02 || x > 0.13)) || (y > 0.3 && y < 0.78 && z > 0.3);
-    };
-    const counts = [0, 0, 0, 0];
-    for (let i = 0; i < rows; i++) if (!stray(i)) counts[partOf(i)]++;
-    const out = counts.map((n) => new Uint8Array(n * 32)), at = [0, 0, 0, 0];
-    for (let i = 0; i < rows; i++) {
-      if (stray(i)) continue;
-      const p = partOf(i);
-      out[p].set(all.subarray(i * 32, i * 32 + 32), at[p]);
-      at[p] += 32;
+      progress(Math.min(99, Math.round((got / SCAN.bytes) * 100)));
     }
     const viewer = new GS.DropInViewer({
       gpuAcceleratedSort: false,
       sharedMemoryForWorkers: false, // GitHub Pages can't send the headers shared memory needs
       dynamicScene: true,
       sphericalHarmonicsDegree: 0,
+      sceneRevealMode: GS.SceneRevealMode.Instant, // otherwise the arm fades in last, over several seconds
     });
-    const urls = out.map((b) => URL.createObjectURL(new Blob([b])));
-    await viewer.addSplatScenes(urls.map((path) => ({ path, format: GS.SceneFormat.Splat })), false);
-    urls.forEach((u) => URL.revokeObjectURL(u));
-    parts = partRigs.map((r, i) => ({ rig: r, splat: viewer.getSplatScene(i) }));
-    poseArm(); syncScan();
+    const url = URL.createObjectURL(new Blob(chunks));
+    await viewer.addSplatScene(url, { format: GS.SceneFormat.Splat, showLoadingUI: false, progressiveLoad: false });
+    URL.revokeObjectURL(url);
     scene.add(viewer);
-    rig.visible = true;
-    bot.ready = true;
+    return viewer;
   }
-  function syncScan() {
-    for (const p of parts) p.rig.matrixWorld.decompose(p.splat.position, p.splat.quaternion, p.splat.scale);
+  let scanSort = 0;
+  function showScan(on) {
+    scanOn = on;
+    if (scan) {
+      scan.visible = on;
+      rig.matrixWorld.decompose(scan.getSplatScene(0).position, scan.getSplatScene(0).quaternion, scan.getSplatScene(0).scale);
+    }
+    rig.visible = !on;
+    scanSort = 0;
+    $('shellBtn').textContent = on ? 'Put the shell back on' : 'Take the shell off';
+    $('shellBtn').setAttribute('aria-pressed', String(on));
   }
 
   // Two-link arm: turn a gripper position into shoulder and elbow angles, elbow kept high.
   function poseArm() {
-    const a = bot.arm, tz = a.z - SHOULDER.z, ty = a.y - SHOULDER.y;
-    const d = clamp(Math.hypot(tz, ty), Math.abs(L1 - L2) + 0.01, L1 + L2 - 0.005);
-    const toward = Math.atan2(tz, ty);
-    const U = toward - Math.acos(clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1));
-    const F = Math.atan2(Math.sin(toward) * d - Math.sin(U) * L1, Math.cos(toward) * d - Math.cos(U) * L1);
-    pan.j.rotation.y = a.pan;
-    upper.j.rotation.x = U - REST_U;
-    fore.j.rotation.x = (F - REST_F) - (U - REST_U);
     rig.position.set(bot.x, 0, bot.z);
     rig.rotation.y = bot.yaw;
+    if (model) {
+      const a = bot.arm, tz = a.z - SHOULDER.z, ty = a.y - SHOULDER.y;
+      const d = clamp(Math.hypot(tz, ty), Math.abs(L1 - L2) + 2, L1 + L2 - 2);
+      const toward = Math.atan2(tz, ty);
+      const U = toward - Math.acos(clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1));
+      const F = Math.atan2(Math.sin(toward) * d - Math.sin(U) * L1, Math.cos(toward) * d - Math.cos(U) * L1);
+      model.pan.rotation.y = a.pan;
+      model.upper.rotation.x = U - LEAN;
+      model.fore.rotation.x = F - (U - LEAN);
+      model.jaw.rotation.z = a.open * 0.75;
+    }
     rig.updateMatrixWorld(true);
   }
 
@@ -474,7 +369,8 @@ function start() {
     if (bot.holding) bot.holding = null;
     bot.job = null;
     goal = null;
-    cat.met = false;
+    dog.met = dog.stole = false;
+    dog.sock = null; dog.to = null; dog.next = 7;
     scatter();
     round = { t: 0, running: false, done: false, again: 0 };
     $('result').hidden = true;
@@ -552,7 +448,7 @@ function start() {
   }
   // Steer round the basket and the cat rather than into them.
   function around(x, z, speed) {
-    for (const [ox, oz, r] of [[BASKET.x, BASKET.z, 0.95], [cat.x, cat.z, 1.15]]) {
+    for (const [ox, oz, r] of [[BASKET.x, BASKET.z, 0.95], [dog.x, dog.z, 1.15]]) {
       const dx = ox - bot.x, dz = oz - bot.z, d = Math.hypot(dx, dz) || 1;
       const ahead = (dx * x + dz * z) / d;
       if (d > r + 0.5 || ahead < 0.2) continue;
@@ -568,7 +464,7 @@ function start() {
   function autoWish() {
     if (bot.scan > 0) return { x: 0, z: 0 };
     const t = bot.holding ? BASKET : nearest();
-    if (!t) return { x: 0, z: 0 };
+    if (!t) return { x: 0, z: 0 }; // Kiki has the last one; she'll put it down
     const dx = t.x - bot.x, dz = t.z - bot.z, d = Math.hypot(dx, dz) || 1;
     if (t === BASKET) return { x: dx / d, z: dz / d };
     return around(dx / d, dz / d, 1);
@@ -620,7 +516,7 @@ function start() {
       bot.vx += (tx - bot.vx) * ease; bot.vz += (tz - bot.vz) * ease;
       bot.x = clamp(bot.x + bot.vx * dt, -ROOM.x, ROOM.x);
       bot.z = clamp(bot.z + bot.vz * dt, -ROOM.z, ROOM.z);
-      for (const [cx, cz, r] of [[BASKET.x, BASKET.z, 0.82], [cat.x, cat.z, 0.62]]) {
+      for (const [cx, cz, r] of [[BASKET.x, BASKET.z, 0.82], [dog.x, dog.z, 0.62]]) {
         const dx = bot.x - cx, dz = bot.z - cz, d = Math.hypot(dx, dz) || 0.01;
         if (d < r) { bot.x = cx + (dx / d) * r; bot.z = cz + (dz / d) * r; }
       }
@@ -644,6 +540,8 @@ function start() {
     bot.arm.y += (bot.want.y - bot.arm.y) * k;
     bot.arm.z += (bot.want.z - bot.arm.z) * k;
     bot.arm.pan += (bot.wantPan - bot.arm.pan) * k;
+    const open = bot.job ? (bot.job.kind === 'pick' ? bot.job.phase === 0 : bot.job.phase === 1) : false;
+    bot.arm.open += ((open ? 1 : bot.holding ? 0.12 : 0) - bot.arm.open) * (1 - Math.exp(-dt * 16));
 
     // Each wheel turns by what its own patch of floor does. Mecanum rollers slip sideways at 45°,
     // so a sideways slide turns the two diagonals opposite ways, as on the real robot.
@@ -654,19 +552,24 @@ function start() {
       w.spin.rotation.x += ((ahead - dyaw * rx) - w.hand * (side + dyaw * rz)) / (w.r * SCALE);
     }
     poseArm();
-    syncScan();
   }
 
   function sockTick(dt, time) {
     for (const s of socks) {
       if (s.state === 'held') {
-        gripAt.getWorldPosition(v1);
-        v1.y -= 0.015;
+        model.grip.getWorldPosition(v1);
+        v1.y += 0.01;
         s.mesh.position.lerp(v1, 1 - Math.exp(-dt * 40));
         const speed = Math.hypot(bot.vx, bot.vz);
         q1.setFromAxisAngle(UP, bot.yaw - Math.PI / 2);
         q2.setFromEuler(new THREE.Euler(0, 0, -speed * 0.16 + Math.sin(time * 7) * 0.05 * (0.4 + speed)));
         s.mesh.quaternion.slerp(q1.multiply(q2), 1 - Math.exp(-dt * 10));
+      } else if (s.state === 'dog') {
+        kiki.mouth.getWorldPosition(v1);
+        s.mesh.position.lerp(v1, 1 - Math.exp(-dt * 30));
+        q1.setFromAxisAngle(UP, dog.yaw);                       // hangs in front of her, swinging as she trots
+        q2.setFromEuler(new THREE.Euler(-0.3, 0, 0.75 + Math.sin(time * 17) * 0.15));
+        s.mesh.quaternion.slerp(q1.multiply(q2), 1 - Math.exp(-dt * 12));
       } else if (s.state === 'fall') {
         s.vy -= 9 * dt;
         const p = s.mesh.position, rest = 0.1 + inBasket() * 0.055;
@@ -732,14 +635,20 @@ function start() {
   // ── Look closer ────────────────────────────────────────────────────────────
   // at: the part, in the scan's units; from: where the camera stands, relative to it
   const VIEWS = {
-    all: { rig: baseZero, at: [0, 0.48, 0.12], from: [1.5, 0.45, 1.75] },
-    arm: { rig: upper.zero, at: [0, 0.64, 0.2], from: [1.3, 0.2, 0.75] },
-    wrist: { rig: fore.zero, at: [0, 0.95, 0.5], from: [0.55, 0.16, 0.72] },
-    depth: { rig: baseZero, at: [0, 0.11, 0.35], from: [0.4, 0.24, 0.95] },
-    wheels: { rig: baseZero, at: [0.25, 0.09, 0.2], from: [0.85, 0.28, 0.55] },
-    shell: { rig: baseZero, at: [0, 0.18, -0.08], from: [0.75, 0.6, -0.75] },
+    all: { in: 'body', at: [0, 275, 60], from: [860, 260, 1010] },
+    arm: { in: 'upper', at: [0, 140, 20], from: [620, 110, 480] },
+    wrist: { in: 'fore', at: [0, 178, -38], from: [300, 90, 400] },
+    depth: { in: 'body', at: [0, 61, 182], from: [210, 130, 520] },
+    wheels: { in: 'body', at: [126, 50, 100], from: [470, 170, 300] },
+    shell: { in: 'body', at: [62, 145, -10], from: [470, 330, -560] },
   };
-  let fly = null, view = null;
+  const partAt = (w, out) => model[w.in].localToWorld(out.set(...w.at));
+  let fly = null, view = null, showing = 'all';
+  function settle() { // arm at rest, so the camera knows where each part will be
+    bot.want = POSE.rest; bot.wantPan = 0;
+    Object.assign(bot.arm, POSE.rest, { pan: 0, open: 0 });
+    poseArm();
+  }
   const dots = [...document.querySelectorAll('.dot')];
   const tabs = [...document.querySelectorAll('[data-part]')];
   function look(key) {
@@ -748,15 +657,18 @@ function start() {
       fly = null;
       view = { pos: camera.position.clone(), target: controls.target.clone() };
       bot.job = null; bot.scan = 0;
-      if (bot.holding) { lay(bot.holding, bot.x + Math.sin(bot.yaw) * 1.1, bot.z + Math.cos(bot.yaw) * 1.1, bot.yaw); bot.holding = null; }
+      if (bot.holding) { lay(bot.holding, bot.x + Math.sin(bot.yaw) * 0.9, bot.z + Math.cos(bot.yaw) * 0.9, bot.yaw); bot.holding = null; }
       round.running = false;
       setMode('look');
       $('look').hidden = false;
     }
     const w = VIEWS[key];
-    bot.want = POSE.rest;
-    const at = new THREE.Vector3(...w.at).applyMatrix4(baseZero.matrixWorld);
-    const off = new THREE.Vector3(...w.from).multiplyScalar(SCALE * (tall ? 1.35 : 1)).applyAxisAngle(UP, bot.yaw);
+    showing = key;
+    if (scanOn) showScan(false);
+    $('shellBtn').hidden = key !== 'all' && key !== 'shell';
+    settle();
+    const at = partAt(w, new THREE.Vector3());
+    const off = new THREE.Vector3(...w.from).multiplyScalar(SCALE * (tall ? 1.3 : 1)).applyAxisAngle(UP, bot.yaw);
     const pos = at.clone().add(off);
     // Leave room for the card: the part sits above it on a phone, left of it on a wide screen.
     const d = off.length();
@@ -775,6 +687,7 @@ function start() {
     controls.enabled = false;
   }
   function leaveLook() {
+    if (scanOn) showScan(false);
     if (!view) return;
     const v = view;
     view = null;
@@ -789,12 +702,12 @@ function start() {
     if (fly.t >= 1) { fly = null; controls.enabled = true; }
   }
   function dotTick() {
-    const on = mode === 'look' && !fly;
+    const on = mode === 'look' && !fly && !scanOn;
     document.body.classList.toggle('dots', on);
     if (!on) return;
     for (const d of dots) {
       const w = VIEWS[d.dataset.dot];
-      v1.set(...w.at).applyMatrix4(w.rig.matrixWorld).project(camera);
+      partAt(w, v1).project(camera);
       d.style.transform = `translate(${((v1.x + 1) / 2) * innerWidth}px, ${((1 - v1.y) / 2) * innerHeight}px)`;
     }
   }
@@ -864,6 +777,21 @@ function start() {
   $('again').addEventListener('click', () => { newRound(); $('again').blur(); });
   $('resLook').addEventListener('click', () => { newRound(); look('all'); });
   $('lookClose').addEventListener('click', exitLook);
+  $('shellBtn').addEventListener('click', async () => {
+    const b = $('shellBtn');
+    if (scanOn) { look(showing); return; }
+    if (b.disabled) return;
+    if (!scan) {
+      b.disabled = true;
+      b.textContent = 'Loading the scan…';
+      try { scan = await loadScan((p) => { b.textContent = 'Loading the scan… ' + p + '%'; }); }
+      catch (e) { console.warn('The scan could not load.', e); b.disabled = false; b.textContent = 'The scan didn’t load. Try again'; return; }
+      b.disabled = false;
+      if (mode !== 'look') { showScan(false); return; }
+    }
+    showScan(true);
+    document.querySelectorAll('[data-text]').forEach((p) => { p.hidden = p.dataset.text !== 'scan'; });
+  });
   tabs.forEach((t) => t.addEventListener('click', () => look(t.dataset.part)));
   dots.forEach((d) => d.addEventListener('click', () => look(d.dataset.dot)));
 
@@ -878,13 +806,15 @@ function start() {
     if (round.done && mode === 'auto' && (round.again -= dt) <= 0) newRound();
     botTick(dt, time);
     sockTick(dt, time);
-    catTick(dt, time);
+    dogTick(dt, time);
     marker.visible = !!goal;
     if (goal) { marker.position.x = goal.x; marker.position.z = goal.z; marker.scale.setScalar(1 + Math.sin(time * 6) * 0.08); }
     if (sayLeft > 0 && (sayLeft -= dt) <= 0) $('say').classList.remove('on');
     $('time').textContent = mode === 'manual' ? round.t.toFixed(1) + ' s' : '';
     if (fly) flyTick(dt);
     else { if (mode !== 'look') follow(dt); controls.update(); }
+    // The library only redraws its order when the camera moves, so ask for all of it while it's up
+    if (scanOn && scan && (scanSort -= dt) <= 0) { scanSort = 0.25; scan.viewer.runSplatSort(true, true); }
     dotTick();
     renderer.render(scene, camera);
   }
