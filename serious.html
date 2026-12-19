@@ -523,7 +523,7 @@ nav {
    to fill, never stretched:
      Mach 1   2 x 3  (photo 3:4)      The Archive  2 x 1  (photo 16:9)
      FORGE    2 x 2  (photo 4:3)      Commercial   2 x 1  (photo 2:1)
-     LIDI     1 x 1  (logo 1:1)
+     LIDI     1 x 1  (logo 1:1)      xyzprint     2 x 2  (picture 1:1)
    Every layout below fills its rows edge to edge: 5 columns on laptops and wider,
    4 on tablets, 2 on phones. Tiles are placed by name, so nothing reflows into
    a gap and no row is left part-filled. */
@@ -539,13 +539,15 @@ nav {
   background: var(--rule);
   grid-template-areas:
     "arch  arch  mach mach resi"
-    "forge forge mach mach quote"
-    "forge forge mach mach gid"
-    "red   lidi  ad   ad   pb";
+    "gid   gid   mach mach quote"
+    "forge forge mach mach lidi"
+    "forge forge xyz  xyz  red"
+    "ad    ad    xyz  xyz  pb";
 }
 .tile-mach1      { grid-area: mach; }
 .tile-archive    { grid-area: arch; }
 .tile-forge      { grid-area: forge; }
+.tile-xyzprint   { grid-area: xyz; }
 .tile-resilife   { grid-area: resi; }
 .tile-quote      { grid-area: quote; }
 .tile-gideon     { grid-area: gid; }
@@ -562,9 +564,9 @@ nav {
 }
 .grid.filter-software {
   grid-template-areas:
-    "forge forge forge arch  arch"
-    "forge forge forge gid   resi"
-    "forge forge forge quote quote";
+    "forge forge xyz  xyz   gid"
+    "forge forge xyz  xyz   resi"
+    "arch  arch  quote quote quote";
 }
 /* Ventures: the two companies side by side, the lab first */
 .grid.filter-venture {
@@ -595,8 +597,9 @@ nav {
       "mach mach arch  arch"
       "mach mach forge forge"
       "mach mach forge forge"
-      "resi quote gid  lidi"
-      "red  pb    ad   ad";
+      "gid  resi  xyz   xyz"
+      "lidi quote xyz   xyz"
+      "red  pb    ad    ad";
   }
   .grid.filter-hardware {
     grid-template-areas:
@@ -606,10 +609,10 @@ nav {
   }
   .grid.filter-software {
     grid-template-areas:
-      "forge forge gid   resi"
-      "forge forge quote quote"
-      "arch  arch  arch  arch"
-      "arch  arch  arch  arch";
+      "forge forge xyz   xyz"
+      "forge forge xyz   xyz"
+      "arch  arch  gid   resi"
+      "quote quote quote quote";
   }
   .grid.filter-venture {
     grid-template-areas:
@@ -631,6 +634,8 @@ nav {
       "forge forge"
       "forge forge"
       "lidi  quote"
+      "xyz   xyz"
+      "xyz   xyz"
       "ad    ad"
       "red   pb";
   }
@@ -646,6 +651,8 @@ nav {
       "forge forge"
       "forge forge"
       "arch  arch"
+      "xyz   xyz"
+      "xyz   xyz"
       "gid   resi"
       "quote quote";
   }
@@ -677,6 +684,10 @@ nav {
   background-image: url('assets/FORGE_example.webp');
   background-position: left center; /* keeps the FORGE name, the tools and the model in view */
   background-color: #0a0a0c;
+}
+.tile-xyzprint .tile-bg {
+  background-image: url('assets/xyzprint-tile.webp'); /* the model alone; the panel shows the whole app */
+  background-color: #eef0f4;
 }
 
 /* Tiles without a photo get a drawn mark, centred in the space above the label.
@@ -1344,6 +1355,15 @@ body.p-lock { overflow: hidden; }
     </div>
   </div>
 
+  <div class="tile tile-xyzprint has-img" data-cat="software" data-project="xyzprint">
+    <div class="tile-bg"></div>
+    <div class="tile-overlay"></div>
+    <div class="tile-label">
+      <div class="tile-kicker">Software · Open source</div>
+      <div class="tile-name">xyzprint</div>
+    </div>
+  </div>
+
   <div class="tile tile-resilife" data-cat="software" data-project="resilife">
     <div class="tile-bg"></div>
     <div class="tile-art"><img class="tile-icon" src="assets/AppIcon_ResiLife.png" alt="" width="1024" height="1024" loading="lazy"></div>
@@ -1734,6 +1754,16 @@ const projects = {
            'When it looks right, export a new STL, ready to print.'],
     facts: [['Works with', 'STL files'], ['By hand', 'Push, pull and smooth brushes; move, rotate, scale'], ['In words', 'Claude turns a request into edits'], ['Runs in', 'Any browser, as one page']],
     links: [['Open FORGE', 'https://taylorolsen-vogt.github.io/FORGE/forge_final.html', true]],
+  },
+  xyzprint: {
+    kicker: 'Software · Open source', title: 'xyzprint', status: 'Working',
+    img: 'assets/xyzprint.webp', alt: 'The xyzprint app showing the sliced layers of a sample vase on the printer\u2019s plate',
+    text: ['xyzprint is a Mac app that keeps an XYZprinting da Vinci mini w+ 3D printer working now that its maker\u2019s website and downloads are gone. The printer accepts only its own encrypted print files, over its own USB protocol, so xyzprint creates those files and speaks that protocol.',
+           'Drop in a 3D model and it appears on the plate at true size. Turn it, scale it and check that it fits, then slice it to step through the print layer by layer, with the time and filament it will take. Then print it over USB. PrusaSlicer, which is open source too, does the slicing.',
+           'It also keeps watch. If a print stops partway, it notes about which layer it reached, says what happened and can carry on from there.',
+           'It is free and open source, for anyone who still has one of these printers. It has been tested on the da Vinci mini w+.'],
+    facts: [['Runs on', 'Mac'], ['Printer', 'XYZprinting da Vinci mini w+'], ['Prints', 'Over USB, with pause, resume and cancel'], ['Built with', 'Python, Swift and Three.js'], ['Licence', 'MIT, free to use']],
+    links: [['See it on GitHub', 'https://github.com/taylorolsen-vogt/xyzprint', true]],
   },
   resilife: {
     kicker: 'App', title: 'ResiLife', status: 'Client work',

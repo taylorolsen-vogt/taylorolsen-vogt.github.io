@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const FINISHED = new Set([
-  'mach1', 'archive', 'gideon', 'forge', 'resilife', 'quotes', 'pb', 'redstone', 'lidi',
+  'mach1', 'archive', 'gideon', 'forge', 'xyzprint', 'resilife', 'quotes', 'pb', 'redstone', 'lidi',
 ]);
 
 // Words that mark a project as not done yet. The page must never label a tile
