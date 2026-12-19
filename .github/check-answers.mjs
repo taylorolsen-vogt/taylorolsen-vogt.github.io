@@ -6,7 +6,7 @@ const { gideonAnswers, gideonStart } = new Function(src + ';return {gideonAnswer
 const answer = (q) => (gideonAnswers.find((x) => x.re.test(q)) || gideonStart).a;
 const LOGIN = 'This site has no accounts', CONFIRM = 'If you’ve just confirmed', HANDOFF = 'In the Gideon app, when the model',
   VS = 'Gideon uses coding agents', MODELS = 'The Gideon app isn’t any one', LAUNCH = 'This site doesn’t give a launch',
-  GIDEON = 'I am Gideon', SLACK = 'Yes: with Slack connected', FORGE = 'FORGE is a 3D', MACH = 'Mach 1 is a home robot',
+  GIDEON = 'I am Gideon', SLACK = 'Yes: with Slack connected', FORGE = 'FORGE is a 3D', MACH = 'Mach 1 is a home robot', BUY = 'Mach 1, also called Maggie', MACH2 = 'This page only shows work',
   NOTHERE = 'That one isn’t on this site', NOMATCH = 'I only know about Taylor';
 const cases = [
   ['I forgot my Gideon password', LOGIN], ['I can’t log in with my personal account', LOGIN],
@@ -39,6 +39,8 @@ const cases = [
   ['Can Gideon beta test my app?', GIDEON], ['Can I have Gideon beta test FORGE?', FORGE],
   ['Can I have Gideon beta test the new version of FORGE?', FORGE], ['Can I have Gideon beta test MACH?', MACH],
   ['Can Gideon beta test a robot?', MACH], ['Can I beta test AirRemote?', NOTHERE],
+  ['Who is Maggie?', MACH], ['What is Maggie?', MACH], ['Tell me about Maggie', MACH], ['Where is Maggie?', MACH], ['What does Maggie do?', MACH],
+  ['Can I buy Maggie?', BUY], ['When will Mach 1 be done?', BUY], ['Is there a Mach 2?', MACH2],
 ];
 const bad = cases.filter(([q, want]) => !answer(q).startsWith(want));
 for (const [q, want] of bad) console.error(`Wrong answer for "${q}": wanted "${want}…", got "${answer(q).slice(0, 40)}…"`);
