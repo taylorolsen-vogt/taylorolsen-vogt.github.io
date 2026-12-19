@@ -600,7 +600,7 @@ nav {
   background: var(--ink);
 }
 
-.tile-gideon .tile-kicker { color: rgba(255, 255, 255, 0.45); }
+.tile-gideon .tile-kicker { color: rgba(255, 255, 255, 0.75); }
 .tile-gideon .tile-name { color: var(--white); }
 .tile-gideon .tile-overlay,
 .tile-gideon .tile-bg { display: none; }
@@ -1186,7 +1186,7 @@ body.p-lock { overflow: hidden; }
     <div class="gideon-dot"></div>
     <div class="tile-art"><img class="tile-icon" src="assets/gideon-icon-dark.webp" alt="" width="256" height="256" loading="lazy"></div>
     <div class="tile-label">
-      <div class="tile-kicker">AI Agent · iPhone &amp; Mac</div>
+      <div class="tile-kicker">Free Mac download · iPhone beta</div>
       <div class="tile-name">Gideon</div>
     </div>
   </div>
@@ -1278,7 +1278,8 @@ body.p-lock { overflow: hidden; }
     </details>
     <details>
       <summary>Which projects can be tried right now?</summary>
-      <p><a href="mach-1.html">Drive Mach 1</a>, look around <a href="#archive">The Archive</a>, shape a 3D model in <a href="#forge">FORGE</a>, or price a project with the <a href="#quotes">Quote Calculators</a>. They all run in your browser.</p>
+      <p><a href="mach-1.html">Drive Mach 1</a>, look around <a href="#archive">The Archive</a>, shape a 3D model in <a href="#forge">FORGE</a>, or price a project with the <a href="#quotes">Quote Calculators</a>. They all run in a browser.</p>
+      <p>On macOS 14 or newer, visitors can also <a href="https://gideonone.ai/mac.html" target="_blank" rel="noopener noreferrer">download Gideon for free</a>. The <a href="https://gideonone.ai/#beta" target="_blank" rel="noopener noreferrer">iPhone beta</a> is open by request.</p>
     </details>
     <details>
       <summary>Does Mach 1 really work by itself?</summary>
@@ -1632,7 +1633,9 @@ document.querySelectorAll('.tile[data-project]').forEach((tile) => {
   const key = tile.dataset.project;
   tile.setAttribute('tabindex', '0');
   tile.setAttribute('role', 'button');
-  tile.setAttribute('aria-label', 'About ' + tile.querySelector('.tile-name').textContent.trim());
+  const name = tile.querySelector('.tile-name').textContent.trim();
+  const kicker = tile.querySelector('.tile-kicker').textContent.trim();
+  tile.setAttribute('aria-label', 'About ' + name + ', ' + kicker);
   tile.addEventListener('click', (e) => {
     if (e.target.closest('a')) return; // links inside a tile (the quote calculators) keep working
     openProject(key, tile);
