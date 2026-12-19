@@ -1204,7 +1204,7 @@ body.p-lock { overflow: hidden; }
     <div class="tile-bg"></div>
     <div class="tile-overlay"></div>
     <div class="tile-label">
-      <div class="tile-kicker">Software · Open source</div>
+      <div class="tile-kicker">Open-source 3D printing for Mac</div>
       <div class="tile-name">xyzprint</div>
     </div>
   </div>
@@ -1529,11 +1529,11 @@ const projects = {
   xyzprint: {
     kicker: 'Software · Open source', title: 'xyzprint', status: 'Working',
     img: 'assets/xyzprint.webp', alt: 'The xyzprint app showing the sliced layers of a sample vase on the printer\u2019s plate',
-    text: ['xyzprint is a Mac app that keeps an XYZprinting da Vinci mini w+ 3D printer working now that its maker\u2019s website and downloads are gone. The printer accepts only its own encrypted print files, over its own USB protocol, so xyzprint creates those files and speaks that protocol.',
-           'Drop in a 3D model and it appears on the plate at true size. Turn it, scale it and check that it fits, then slice it to step through the print layer by layer, with the time and filament it will take. Then print it over USB. PrusaSlicer, which is open source too, does the slicing.',
-           'It also keeps watch. If a print stops partway, it notes about which layer it reached, says what happened and can carry on from there.',
-           'It is free and open source, for anyone who still has one of these printers. It has been tested on the da Vinci mini w+.'],
-    facts: [['Runs on', 'Mac'], ['Printer', 'XYZprinting da Vinci mini w+'], ['Prints', 'Over USB, with pause, resume and cancel'], ['Built with', 'Python, Swift and Three.js'], ['Licence', 'MIT, free to use']],
+    text: ['When XYZprinting’s downloads disappeared, Taylor built xyzprint to keep a da Vinci mini w+ printing from a Mac.',
+           'The printer only accepts encrypted files in its own format. xyzprint turns a 3D model into that format and sends it to the printer over USB.',
+           'A preview shows the model at actual size on the print bed. After rotating or resizing it to fit, users can inspect each layer and check the estimated print time and filament use. PrusaSlicer handles the slicing.',
+           'If a print stops, xyzprint reports what happened, estimates the last layer reached and can resume from there.'],
+    facts: [['Runs on', 'Mac'], ['Tested on', 'XYZprinting da Vinci mini w+'], ['Prints', 'Over USB, with pause, resume and cancel'], ['Built with', 'Python, Swift and Three.js'], ['Licence', 'MIT, free to use']],
     links: [['See it on GitHub', xyzprintUrl, true]],
   },
   resilife: {
