@@ -1298,6 +1298,7 @@ body.p-lock { overflow: hidden; }
     <ul class="about-list">
       <li><a href="mailto:taylor.olsen@outlook.com">taylor.olsen@outlook.com</a></li>
       <li><a href="tel:+15619710963">561 971 0963</a></li>
+      <li><a href="https://www.linkedin.com/in/taylor-vogt-6a3480432/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
     </ul>
   </div>
 </main>
@@ -1558,6 +1559,7 @@ function gideonAction(hit) {
     return { label: 'Open ' + title, run: () => { closeGideon(); openProject(hit.open, document.querySelector('[data-project="' + hit.open + '"]')); } };
   }
   if (hit.video) return { label: 'Watch the commercial', run: () => { closeGideon(); openVideo(); } };
+  if (hit.linkedin) return { label: 'Open LinkedIn', run: () => window.open(linkedInUrl, '_blank', 'noopener,noreferrer') };
   if (hit.beta) return { label: 'Join the beta', run: () => window.open(gideonSiteUrl + '#beta', '_blank', 'noopener') };
   if (hit.filter) {
     const btn = document.querySelector('.filt[data-f="' + hit.filter + '"]');

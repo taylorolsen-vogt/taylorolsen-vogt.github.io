@@ -1019,6 +1019,7 @@
     function gideonLink(hit) {
       if (hit.open) return { label: 'Open on the main page', href: 'index.html#' + hit.open };
       if (hit.video) return { label: 'Watch the commercial', href: 'index.html#commercial' };
+      if (hit.linkedin) return { label: 'Open LinkedIn', href: linkedInUrl, external: true };
       if (hit.beta) return { label: 'Join the beta', href: gideonSiteUrl + '#beta', external: true };
       if (hit.filter) return { label: hit.filter === 'all' ? 'See all the projects' : hit.filter === 'venture' ? 'See the ventures' : 'See the ' + hit.filter + ' work', href: 'index.html#' + (hit.filter === 'all' ? 'grid' : hit.filter) };
       if (hit.go === 'contact') return { label: 'Go to the contact form', href: 'index.html#contact' };

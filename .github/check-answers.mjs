@@ -9,6 +9,10 @@ const LOGIN = 'This site has no accounts', CONFIRM = 'If you’ve just confirmed
   GIDEON = 'I am Gideon', SLACK = 'Yes: with Slack connected', FORGE = 'FORGE is a 3D', MACH = 'Mach 1 is a home robot', BUY = 'Mach 1, also called Maggie', MACH2 = 'This page only shows work', XYZ = 'xyzprint is a free',
   NOTHERE = 'That one isn’t on this site', NOMATCH = 'I only know about Taylor', LATEST = 'The latest, from';
 const cases = [
+  ['What’s Taylor’s LinkedIn?', 'Taylor’s LinkedIn profile'],
+  ['Do you have social links?', 'Taylor’s LinkedIn profile'],
+  ['Is Taylor on Instagram?', 'That isn’t listed here'],
+  ['Can I log in with my LinkedIn account?', NOMATCH],
   ['Does Gideon work with OpenCode?', MODELS], ['Gideon vs OpenCode', VS],
   ['What happens if OpenCode refuses a task?', HANDOFF],
   ['What if my OpenCode API key fails in Gideon?', MODELS],
