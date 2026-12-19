@@ -1,4 +1,4 @@
-// Kiki, a little red toy poodle. Built from curls: small spheres scattered over simple shapes.
+// Kiki, a little red toy poodle with a teddy bear cut: round face, short ears, the same length all over. Built from curls: small spheres scattered over simple shapes.
 import * as THREE from 'three';
 
 export function buildKiki() {
@@ -43,31 +43,30 @@ export function buildKiki() {
   fluff(body, 0, 0.23, 0.075, 0.08, 0.09, 0.07, 80, 0.025);               // chest
   fluff(body, 0, 0.3, 0.1, 0.05, 0.06, 0.05, 40, 0.022);                  // neck
 
-  const head = hinge(body, 0, 0.385, 0.125);
-  fluff(head, 0, 0, 0, 0.066, 0.062, 0.062, 80, 0.02);
-  fluff(head, 0, 0.052, -0.012, 0.07, 0.05, 0.062, 80, 0.023);           // topknot
-  fluff(head, 0, -0.024, 0.07, 0.032, 0.027, 0.04, 46, 0.013);            // muzzle
-  part(head, ball, nose, 0, -0.008, 0.119, 0.0135, 0.0105, 0.01);
-  const tongue = part(head, ball, pink, 0, -0.052, 0.1, 0.011, 0.005, 0.02);
+  const head = hinge(body, 0, 0.375, 0.125);
+  fluff(head, 0, 0.012, 0, 0.088, 0.082, 0.076, 120, 0.021);
+  for (const s of [-1, 1]) fluff(head, s * 0.04, -0.028, 0.034, 0.042, 0.038, 0.042, 44, 0.017); // cheeks
+  fluff(head, 0, -0.02, 0.07, 0.04, 0.032, 0.032, 52, 0.013);             // short round muzzle
+  part(head, ball, nose, 0, -0.005, 0.109, 0.015, 0.0115, 0.01);
+  const tongue = part(head, ball, pink, 0, -0.052, 0.094, 0.011, 0.005, 0.016);
   for (const s of [-1, 1]) {
-    part(head, ball, ink, s * 0.03, 0.013, 0.074, 0.0135, 0.0145, 0.01);
-    part(head, ball, glint, s * 0.03 + 0.004, 0.018, 0.0835, 0.003);
+    part(head, ball, ink, s * 0.034, 0.02, 0.081, 0.0145, 0.0155, 0.011);
+    part(head, ball, glint, s * 0.034 + 0.004, 0.026, 0.0915, 0.0032);
   }
   const ears = [-1, 1].map((s) => {
-    const e = hinge(head, s * 0.06, 0.022, -0.005);
-    fluff(e, s * 0.02, -0.045, 0, 0.028, 0.066, 0.042, 56, 0.019);
+    const e = hinge(head, s * 0.078, 0.05, -0.005);
+    fluff(e, s * 0.012, -0.028, 0, 0.026, 0.042, 0.034, 44, 0.018);
     return e;
   });
-  const mouth = hinge(head, 0, -0.06, 0.135);
+  const mouth = hinge(head, 0, -0.06, 0.125);
 
   const legs = [[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([sx, sz]) => {
     const hip = hinge(group, sx * 0.048, 0.18, sz > 0 ? 0.085 : -0.115);
-    fluff(hip, 0, -0.07, 0, 0.026, 0.07, 0.028, 44, 0.016);
-    fluff(hip, 0, -0.152, 0.008, 0.026, 0.02, 0.034, 26, 0.013);
+    fluff(hip, 0, -0.07, 0, 0.033, 0.074, 0.035, 54, 0.017);
+    fluff(hip, 0, -0.152, 0.008, 0.033, 0.02, 0.038, 32, 0.014);
     return hip;
   });
   const tail = hinge(body, 0, 0.275, -0.15);
-  fluff(tail, 0, 0.028, -0.008, 0.013, 0.035, 0.013, 14, 0.011);
-  fluff(tail, 0, 0.082, -0.018, 0.03, 0.032, 0.03, 34, 0.018);            // pom
+  fluff(tail, 0, 0.045, -0.012, 0.024, 0.052, 0.024, 44, 0.017);
   return { group, body, head, ears, legs, tail, mouth, tongue };
 }
