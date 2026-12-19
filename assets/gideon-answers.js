@@ -12,16 +12,19 @@ const buildForYouAnswer = 'Mach 1 and the rest of the hardware on this page come
 const softwareAnswer = 'Software highlights: The Archive, Gideon, FORGE, xyzprint, ResiLife and the Quote Calculators.';
 
 // Match whole requests so a Mac mentioned in another question stays context.
-const macDevice = '(?:(?:a|an|my|the) )?(?:mac|macbook(?: air| pro)?|mac(?: mini| pro| studio)|imac|mac(?: )?os)';
+const macPlatform = '(?:mac|macos|mac os)';
+const macDevice = '(?:(?:a|an|my|the) )?(?:' + macPlatform + '|macbook(?: air| pro)?|mac(?: mini| pro| studio)|imac)';
 const macRequests = [
   '(?:(?:does|will|can|is) )?gideon (?:works? on|runs? on|available (?:for|on)|compatible with|supports?|for|on) ' + macDevice,
   '(?:(?:where |how )?(?:do|can|could|should) i )?(?:download|install|get|use|run|try) gideon (?:for|on) ' + macDevice,
   '(?:(?:where |how )?(?:do|can|could|should) i )?(?:download|install|get) (?:the )?mac app for gideon',
   '(?:what|which) (?:mac(?: )?os version|version of mac(?: )?os) does gideon (?:need|require|support)',
-  '(?:what are (?:the )?)?(?:mac(?: ?os)? (?:system )?requirements for gideon|gideon mac(?: ?os)? (?:system )?requirements)',
-  '(?:where (?:can|do) i )?(?:download|get|install) (?:the )?gideon mac app',
+  `(?:what are (?:the )?)?(?:${macPlatform} (?:system )?requirements for gideon|gideon ${macPlatform} (?:system )?requirements)`,
+  'is there a mac app for gideon',
+  'does gideon have a mac app',
+  '(?:(?:where|how) (?:can|do) i )?(?:download|get|install) (?:the )?gideon mac app',
   '(?:what|which) version of mac(?: )?os do i need for gideon',
-  'gideon mac(?: ?os)? (?:download|compatibility)'
+  `gideon ${macPlatform} (?:download|compatibility)`
 ];
 const macRequest = new RegExp('^\\s*(?:' + macRequests.join('|').replaceAll(' ', '\\s+') + ')[?.!]*\\s*$', 'i');
 

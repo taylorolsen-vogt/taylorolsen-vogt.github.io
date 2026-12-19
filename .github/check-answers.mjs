@@ -71,6 +71,10 @@ for (const q of ['Can I see your code?', 'Any open-source projects?', 'Where is 
   }
 }
 for (const q of [
+  'What are the macOS requirements for Gideon?', 'What are the macOS system requirements for Gideon?',
+  'Gideon macOS requirements', 'Gideon macOS compatibility', 'Gideon macOS download',
+  'Gideon Mac OS download', 'Gideon Mac requirements', 'Gideon Mac  OS compatibility',
+  'How do I get the Gideon Mac app?', 'Is there a Mac app for Gideon?', 'Does Gideon have a Mac app?',
   'Where do I download the Mac app for Gideon?', 'What macOS version does Gideon require?',
   'Will Gideon run on my MacBook?', 'Does Gideon work on Mac?', 'Does Gideon work on my MacBook?',
   'Can I use Gideon on my Mac?', 'Is Gideon available for Mac?', 'Can I get Gideon for my Mac?',
