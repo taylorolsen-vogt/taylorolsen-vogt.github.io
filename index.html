@@ -1290,7 +1290,7 @@ body.p-lock { overflow: hidden; }
     </details>
     <details>
       <summary>What is Gideon, and when does it launch?</summary>
-      <p><a href="#gideon">Gideon</a> is an AI agent and task manager for iPhone and Mac, built by Taylor. You plan a project with it, and it does the work step by step and brings it back for you to review. It launches on February 1, 2027, as free early access. You can <a href="https://gideonone.ai/#beta" target="_blank" rel="noopener noreferrer">ask to join the beta</a> now.</p>
+      <p><a href="#gideon">Gideon</a> is an AI agent and task manager for iPhone and Mac, built by Taylor. You plan a project with it, and it does the work step by step and brings it back for you to review. The <a href="https://gideonone.ai/mac.html" target="_blank" rel="noopener noreferrer">Mac app</a> is free to download now, for macOS 14 or newer. The iPhone app is in beta, and you can <a href="https://gideonone.ai/#beta" target="_blank" rel="noopener noreferrer">ask to join</a>. The full launch is February 1, 2027, as free early access.</p>
     </details>
     <details>
       <summary>Which AI does Gideon use?</summary>
@@ -1387,6 +1387,7 @@ document.querySelectorAll('.filt').forEach((b) => {
 });
 
 const gideonSiteUrl = 'https://gideonone.ai/';
+const gideonMacUrl = gideonSiteUrl + 'mac.html';
 const xyzprintUrl = 'https://github.com/taylorolsen-vogt/xyzprint';
 
 const videoOverlay = document.getElementById('videoOverlay');
@@ -1485,7 +1486,8 @@ const projects = {
            'It can also steer while it rolls. It used to stop between moves; in December it learned to read the depth camera about eight times a second and keep driving as it adjusts its path.',
            'A sock it can\u2019t get is not a reason to stop: it tries another one, and if that fails too it turns or backs up and looks again. When something is in its way, it first asks whether it can pick the thing up or move it, and takes a closer look with its wrist camera: a sock becomes its next target, and a pet is left alone.',
            'Its shell was designed around the robot and 3D printed. It covers the electronics and leaves openings for the ports and the speaker.',
-           'It is a working prototype, run with someone nearby.'],
+           'It is a working prototype, run with someone nearby.',
+           'On the Drive Mach 1 page, Maggie tidies a virtual room. The 3D model combines a scan made from 28 seconds of phone video with separately modeled wheels.'],
     facts: [['Goes by', 'Maggie'], ['Type', 'Mobile manipulator'], ['Senses', 'Head depth camera and wrist camera'], ['First socks', 'Delivered on its own, Nov 2026'], ['One sock', 'Floor to basket in 69 seconds, Dec 2026'], ['Body', 'Our own 3D-printed shell'], ['Finished', 'December 2026']],
     links: [['Drive it in 3D', 'mach-1.html', true], ['Look closer', 'mach-1.html#closer']],
   },
@@ -1502,15 +1504,15 @@ const projects = {
   gideon: {
     kicker: 'AI Agent · iPhone & Mac', title: 'Gideon', status: 'In daily use',
     icon: 'assets/gideon-icon-light.webp', alt: 'The Gideon app icon',
-    text: ['You make a plan with Gideon, and Gideon carries it out. It is an AI agent and task manager for iPhone and Mac, for anyone with projects to move forward. It launches on February 1, 2027, as free early access, and you can ask to join the beta now.',
+    text: ['You make a plan with Gideon, and Gideon carries it out. It is an AI agent and task manager for iPhone and Mac, for anyone with projects to move forward. The Mac app is free to download now, and the iPhone app is in beta, which you can ask to join. The full launch is February 1, 2027.',
            'Tell it about a project in a chat and it asks what it needs, sets the project up and drafts a goal and roadmap for you to approve. From there it works through the plan one step at a time, each in a separate copy, pacing itself so it only uses a share of your AI plan each day. This site is kept up to date that way, and Taylor reviews every change before it goes live.',
            'Finished work comes back with pictures of what changed. It gets a second check first, by another AI model when your Mac has one, and problems go back to be fixed. Then you can try it on your own phone, merge it in a tap, or reply in your own words to have it changed.',
            'When a decision is yours, Gideon asks on a card in plain words: the choice, why it matters now, and what happens without an answer. Where it can, it builds each option first so you can compare them side by side.',
            'It works with the AI you already use: Claude Code, Codex, OpenCode, Gemini, or a model running on the Mac itself. They all share one memory of how you want things done, the people involved and the decisions made, so work carries on from one to the next. You can see everything it remembers, and have it forget anything.',
            'On the iPhone you can switch a chat to Local: only the models on the phone answer, the chat stays there, and it works with no connection. Gideon\u2019s own sign-in stays locked in the Mac\u2019s Keychain, and the agents it sends to work never hold it.',
            'It also tests itself. Every night it goes through its own iPhone app screen by screen, the way a person would, confirms each problem it finds and fixes it in a separate copy.'],
-    facts: [['Platforms', 'iPhone and Mac'], ['Role', 'Agent and task manager'], ['Launches', 'February 1, 2027, free early access'], ['Works with', 'Claude Code, Codex, OpenCode, Gemini or a model on the Mac'], ['Connects', 'Google Calendar and Drive, GitHub, Slack'], ['Offline', 'On-device chat on iPhone'], ['Memory', 'One memory shared by every model it uses'], ['Latest', 'A second check on finished work, Dec 2026']],
-    links: [['Join the beta', gideonSiteUrl + '#beta', true], ['Visit Gideon\u2019s site', gideonSiteUrl]],
+    facts: [['Platforms', 'iPhone and Mac'], ['Role', 'Agent and task manager'], ['Get it', 'Mac: free download for macOS 14 or newer. iPhone: join the beta'], ['Full launch', 'February 1, 2027, free early access'], ['Works with', 'Claude Code, Codex, OpenCode, Gemini or a model on the Mac'], ['Connects', 'Google Calendar and Drive, GitHub, Slack'], ['Offline', 'On-device chat on iPhone'], ['Memory', 'One memory shared by every model it uses'], ['Latest', 'A second check on finished work, Dec 2026']],
+    links: [['Download for Mac', gideonMacUrl, true], ['Join the iPhone beta', gideonSiteUrl + '#beta'], ['Visit Gideon\u2019s site', gideonSiteUrl]],
   },
   forge: {
     kicker: 'Software', title: 'FORGE', status: 'Prototype',
