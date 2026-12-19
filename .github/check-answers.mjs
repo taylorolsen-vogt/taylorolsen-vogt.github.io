@@ -9,6 +9,9 @@ const LOGIN = 'This site has no accounts', CONFIRM = 'If you’ve just confirmed
   GIDEON = 'I am Gideon', SLACK = 'Yes: with Slack connected', FORGE = 'FORGE is a 3D', MACH = 'Mach 1 is a home robot', BUY = 'Mach 1, also called Maggie', MACH2 = 'This page only shows work', XYZ = 'xyzprint is a free',
   NOTHERE = 'That one isn’t on this site', NOMATCH = 'I only know about Taylor', LATEST = 'The latest, from';
 const cases = [
+  ['Does Gideon work with OpenCode?', MODELS], ['Gideon vs OpenCode', VS],
+  ['What happens if OpenCode refuses a task?', HANDOFF],
+  ['What if my OpenCode API key fails in Gideon?', MODELS],
   ['I forgot my Gideon password', LOGIN], ['I can’t log in with my personal account', LOGIN],
   ['I can’t log in to Gideon with my personal account after changing my Gmail address', LOGIN],
   ['Slack won’t let me log in with my personal account. Can Gideon still read my channels?', SLACK],
@@ -47,6 +50,10 @@ const cases = [
   ['What’s new?', LATEST], ['What is Taylor working on right now?', LATEST], ['Any updates lately?', LATEST],
   ['Does FORGE work with my 3D printer?', FORGE], ['Can I edit an STL for 3D printing?', FORGE], ['Is Mach 1 3D printed?', MACH],
 ];
+if (!answer('Does Gideon work with OpenCode?').includes('OpenCode')) {
+  console.error('The supported tools answer must mention OpenCode.');
+  process.exit(1);
+}
 const bad = cases.filter(([q, want]) => !answer(q).startsWith(want));
 for (const [q, want] of bad) console.error(`Wrong answer for "${q}": wanted "${want}…", got "${answer(q).slice(0, 40)}…"`);
 if (bad.length) process.exit(1);
