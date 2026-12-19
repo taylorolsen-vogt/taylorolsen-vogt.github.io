@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+<script>if (location.hostname === "taylorolsen-vogt.github.io") location.replace("https://taylorolsen-vogt.com" + location.pathname + location.search + location.hash);</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="assets/favicon-32.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <title>Drive Mach 1 | Taylor Olsen-Vogt</title>
+  <meta name="description" content="Drive a 3D scan of Mach 1, the sock-collecting home robot built by Taylor Olsen-Vogt, and see how it works.">
+  <link rel="canonical" href="https://taylorolsen-vogt.com/mach-1.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Taylor Olsen-Vogt">
+  <meta property="og:title" content="Drive Mach 1">
+  <meta property="og:description" content="A real robot that picks up socks, scanned in 3D. Drive it, or watch it tidy up by itself.">
+  <meta property="og:url" content="https://taylorolsen-vogt.com/mach-1.html">
+  <meta property="og:image" content="https://taylorolsen-vogt.com/assets/mach-1.jpg">
+  <meta property="og:image:alt" content="The Mach 1 robot: a black robot arm on a mobile base with cameras">
+  <meta name="twitter:card" content="summary">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,300;1,300&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+
+    :root {
+      --ink: #0e0e0e;
+      --white: #ffffff;
+      --rule: #e8e8e8;
+      --mid: #6b6b6b;
+      --grad-left: #ddd4dc;
+      --grad-mid: #c8c2ce;
+      --grad-right: #adb0cc;
+      --accent-grad: linear-gradient(90deg, var(--grad-left) 0%, var(--grad-mid) 52%, var(--grad-right) 100%);
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #f5f4ef;
+      color: var(--ink);
+      font-family: 'DM Sans', 'Helvetica Neue', sans-serif;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    #c { position: fixed; inset: 0; display: block; touch-action: none; }
+    button { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+    /* ─── Nav (matches serious.html) ─────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 200;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.15rem;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .nav-name {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .nav-name strong {
+      font-family: 'Cormorant', serif;
+      font-size: 22px;
+      font-weight: 300;
+      letter-spacing: -0.02em;
+      text-transform: none;
+      color: var(--ink);
+      line-height: 1;
+    }
+
+    .nav-contact {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .nav-contact a {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 9px;
+      font-weight: 400;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--mid);
+      text-decoration: none;
+      line-height: 1.4;
+      transition: color 0.15s;
+    }
+
+    .nav-contact a:hover { color: var(--ink); }
+
+    .nav-name:focus-visible,
+    .g-close:focus-visible,
+    .g-send:focus-visible,
+    .g-prompt:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    .nav-center {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 2.1rem;
+      list-style: none;
+    }
+
+    .nav-center a {
+      font-size: 9px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(14, 14, 14, 0.45);
+      text-decoration: none;
+      font-family: 'DM Sans', sans-serif;
+      transition: color 0.15s;
+    }
+    .nav-center a:hover { color: var(--ink); }
+    .nav-center a.active { color: var(--ink); }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .mode-row {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--rule);
+    }
+
+    .mode-btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ink);
+      text-decoration: none;
+      padding: 8px 16px;
+      background: var(--white);
+      border: none;
+      border-right: 1px solid var(--rule);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+    .mode-btn:last-child { border-right: none; }
+    .mode-btn.active { background: var(--ink); color: var(--white); }
+    .mode-btn:hover:not(.active) { background: var(--rule); }
+
+    .gideon-btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding: 8px 16px;
+      background: var(--accent-grad);
+      color: var(--ink);
+      border: 1px solid rgba(14, 14, 14, 0.24);
+      cursor: pointer;
+      white-space: nowrap;
+      text-align: center;
+      transition: background 0.2s, color 0.15s, border-color 0.2s, box-shadow 0.2s;
+    }
+    .gideon-btn:hover {
+      background: linear-gradient(90deg, #d8ced8 0%, #c2bcc9 52%, #a7aaca 100%);
+      border-color: rgba(14, 14, 14, 0.34);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18) inset;
+    }
+
+    a.gideon-btn { text-decoration: none; }
+    @media (max-width: 600px) { .mode-btn { padding: 8px 12px; letter-spacing: 0.12em; } }
+
+    /* ─── Over the room ─── */
+    .intro { position: fixed; top: 84px; left: 1.5rem; z-index: 20; max-width: 21rem; pointer-events: none; transition: opacity 0.4s; }
+    .intro h1 { font-family: 'Cormorant', serif; font-weight: 300; font-size: 46px; letter-spacing: -0.02em; line-height: 1; }
+    .intro p { margin-top: 0.7rem; font-size: 14px; line-height: 1.55; color: #55525a; }
+    body[data-mode="manual"] .intro, body[data-mode="look"] .intro { opacity: 0; visibility: hidden; transition: opacity 0.4s, visibility 0s 0.4s; }
+
+    .tally { position: fixed; top: 82px; right: 1.5rem; z-index: 20; display: flex; align-items: center; gap: 0.8rem; pointer-events: none; }
+    #time { font-size: 15px; font-variant-numeric: tabular-nums; min-width: 3.6em; text-align: right; }
+    #pips { display: flex; gap: 4px; }
+    .pip { width: 22px; height: 26px; fill: rgba(255, 255, 255, 0.5); stroke: rgba(14, 14, 14, 0.35); stroke-width: 1.2; transition: fill 0.3s, stroke 0.3s, transform 0.3s; }
+    .pip.in { fill: var(--sock); stroke: rgba(14, 14, 14, 0.7); transform: translateY(-2px); }
+
+    .dock {
+      position: fixed; left: 50%; bottom: calc(1.6rem + env(safe-area-inset-bottom)); transform: translateX(-50%);
+      z-index: 30; display: flex; flex-direction: column; align-items: center; gap: 0.9rem; pointer-events: none;
+      width: max-content; max-width: calc(100vw - 2rem);
+    }
+    #say { font-size: 14px; line-height: 1.45; text-align: center; background: rgba(255, 255, 255, 0.92); padding: 0.5rem 0.9rem; opacity: 0; transition: opacity 0.3s; text-wrap: balance; }
+    #say.on { opacity: 1; }
+    .btns { display: flex; pointer-events: auto; border: 1px solid var(--ink); background: var(--white); }
+    .btn {
+      min-height: 46px; padding: 0 1.4rem; border: 0; background: var(--white); cursor: pointer; white-space: nowrap;
+      font-size: 14px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; color: var(--ink);
+      transition: background 0.15s;
+    }
+    .btn + .btn { border-left: 1px solid var(--ink); }
+    .btn:hover { background: #efecf1; }
+    .btn.main { background: var(--ink); color: var(--white); }
+    .btn.main:hover { background: #2b2a2e; }
+    body[data-mode="look"] .dock, body[data-mode="look"] .tally { opacity: 0; visibility: hidden; }
+    body:not(.robot-on) .dock .btns, body:not(.robot-on) .tally { visibility: hidden; }
+
+    #loading { position: fixed; left: 50%; bottom: 3rem; transform: translateX(-50%); z-index: 20; font-size: 14px; color: #55525a; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .robot-on #loading, .no-scene #loading { display: none; }
+
+    #ring { position: fixed; left: -52px; top: -52px; width: 104px; height: 104px; border-radius: 50%; border: 1px solid rgba(14, 14, 14, 0.35); background: rgba(255, 255, 255, 0.35); z-index: 25; pointer-events: none; opacity: 0; transition: opacity 0.15s; }
+    #ring.on { opacity: 1; }
+    #nub { position: absolute; left: 30px; top: 30px; width: 42px; height: 42px; border-radius: 50%; background: var(--ink); }
+
+    /* ─── Round finished ─── */
+    #result { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 60; width: min(25rem, calc(100vw - 2rem)); background: var(--white); border: 1px solid var(--ink); text-align: center; }
+    #result .in { padding: 2rem 1.6rem 1.6rem; }
+    #result h2 { font-family: 'Cormorant', serif; font-weight: 300; font-size: 44px; letter-spacing: -0.02em; line-height: 1.05; }
+    #result p { font-size: 14px; line-height: 1.6; margin-top: 0.8rem; color: #45424a; text-wrap: pretty; }
+    #result .btns { border: 0; border-top: 1px solid var(--ink); }
+    #result .btn { flex: 1; padding: 0 0.6rem; }
+
+    /* ─── Look closer ─── */
+    #look { position: fixed; z-index: 60; right: 1.5rem; top: 84px; width: 22rem; background: var(--white); border: 1px solid var(--ink); }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--ink); }
+    .tabs button { min-height: 44px; border: 0; background: var(--white); cursor: pointer; font-size: 13px; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+    .tabs button:nth-child(3n) { border-right: 0; }
+    .tabs button:nth-child(n+4) { border-bottom: 0; }
+    .tabs button:hover { background: #efecf1; }
+    .tabs button[aria-selected="true"] { background: var(--ink); color: var(--white); }
+    .tabs button:focus-visible { outline-offset: -4px; }
+    .tabs button[aria-selected="true"]:focus-visible { outline-color: var(--white); }
+    .words { padding: 1.3rem 1.3rem 1.4rem; }
+    .words h2 { font-family: 'Cormorant', serif; font-weight: 300; font-size: 30px; letter-spacing: -0.01em; line-height: 1.1; }
+    .words p { margin-top: 0.6rem; font-size: 14px; line-height: 1.6; color: #45424a; text-wrap: pretty; }
+    #look .btns { border: 0; border-top: 1px solid var(--ink); }
+    #look .btn { flex: 1; padding: 0 0.6rem; }
+
+    .dot { position: fixed; left: -16px; top: -16px; width: 32px; height: 32px; z-index: 40; border: 0; background: none; cursor: pointer; display: none; }
+    .dots .dot { display: block; }
+    .dot::before { content: ''; position: absolute; inset: 9px; border-radius: 50%; background: var(--white); border: 2px solid var(--ink); box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.55); transition: transform 0.15s; }
+    .dot:hover::before { transform: scale(1.25); }
+    .dot.on::before { background: var(--ink); }
+
+    @media (max-width: 760px) {
+      .intro { top: 74px; left: 1.15rem; right: 1.15rem; max-width: none; }
+      .intro h1 { font-size: 34px; }
+      .intro p { font-size: 13px; margin-top: 0.35rem; max-width: 19rem; }
+      .tally { top: 76px; right: 1.15rem; }
+      body[data-mode="auto"] .tally { visibility: hidden; }
+      #look { left: 0; right: 0; top: auto; bottom: 0; width: auto; border-width: 1px 0 0; padding-bottom: env(safe-area-inset-bottom); }
+      .words { padding: 1rem 1.15rem 1.1rem; min-height: 11.5rem; }
+      .words h2 { font-size: 26px; }
+    }
+    @media (max-height: 560px) {
+      .intro p { display: none; }
+      #look { top: 68px; bottom: 8px; overflow-y: auto; }
+    }
+
+    /* ─── When the 3D room can't be shown ─── */
+    #fallback { display: none; }
+    .no-scene #c, .no-scene .intro, .no-scene .tally, .no-scene .dock { display: none; }
+    .no-scene #fallback { position: fixed; inset: 60px 0 0; overflow-y: auto; display: flex; flex-direction: column; align-items: center; gap: 1.2rem; padding: 2rem 1.25rem; text-align: center; }
+    #fallback img { width: min(15rem, 60vw); height: auto; }
+    #fallback p { max-width: 28rem; font-size: 15px; line-height: 1.6; }
+    #fallback .btn { border: 1px solid var(--ink); }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body data-mode="auto">
+
+  <canvas id="c" aria-label="A 3D room where Mach 1 picks up socks and drops them in a laundry basket"></canvas>
+
+  <nav>
+    <div class="nav-left">
+      <a class="gideon-btn" href="index.html#faq">FAQ</a>
+    </div>
+    <div class="nav-right">
+      <div class="mode-row">
+        <a class="mode-btn" href="index.html">Serious</a>
+        <a class="mode-btn active" href="mach-1.html" aria-current="page">Drive Mach 1</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="intro">
+    <h1>Drive Mach 1.</h1>
+    <p>I built this robot to pick up socks. This is a 3D scan of the real one, doing its job.</p>
+  </header>
+
+  <div class="tally">
+    <span id="time"></span>
+    <span id="pips" role="img" aria-label="0 of 5 socks in the basket"><svg class="pip" viewBox="0 0 22 26" aria-hidden="true"><path d="M5 2h8v11c0 2 6 3 6 7 0 3-2 4-5 4H9c-4 0-5-2-5-5z"/></svg><svg class="pip" viewBox="0 0 22 26" aria-hidden="true"><path d="M5 2h8v11c0 2 6 3 6 7 0 3-2 4-5 4H9c-4 0-5-2-5-5z"/></svg><svg class="pip" viewBox="0 0 22 26" aria-hidden="true"><path d="M5 2h8v11c0 2 6 3 6 7 0 3-2 4-5 4H9c-4 0-5-2-5-5z"/></svg><svg class="pip" viewBox="0 0 22 26" aria-hidden="true"><path d="M5 2h8v11c0 2 6 3 6 7 0 3-2 4-5 4H9c-4 0-5-2-5-5z"/></svg><svg class="pip" viewBox="0 0 22 26" aria-hidden="true"><path d="M5 2h8v11c0 2 6 3 6 7 0 3-2 4-5 4H9c-4 0-5-2-5-5z"/></svg></span>
+  </div>
+
+  <div id="loading">Waking up Mach 1 <span id="loadPct">0%</span></div>
+
+  <div class="dock">
+    <div id="say" role="status"></div>
+    <div class="btns">
+      <button class="btn main" id="self" type="button" aria-pressed="true">I’ll drive</button>
+      <button class="btn" id="closer" type="button">Look closer</button>
+    </div>
+  </div>
+
+  <div id="ring" aria-hidden="true"><div id="nub"></div></div>
+
+  <section id="result" role="dialog" aria-label="All five socks are in the basket" hidden>
+    <div class="in">
+      <h2 id="resTime"></h2>
+      <p>All five in the basket. <span id="resBest"></span></p>
+      <p>The real Mach 1 took 69 seconds to get one sock across an apartment floor. But nobody was driving.</p>
+    </div>
+    <div class="btns">
+      <button class="btn main" id="again" type="button">Go again</button>
+      <button class="btn" id="resLook" type="button">See how it works</button>
+    </div>
+  </section>
+
+  <button class="dot" data-dot="arm" type="button" aria-label="The arm"></button>
+  <button class="dot" data-dot="wrist" type="button" aria-label="The wrist camera"></button>
+  <button class="dot" data-dot="depth" type="button" aria-label="The depth camera"></button>
+  <button class="dot" data-dot="wheels" type="button" aria-label="The wheels"></button>
+  <button class="dot" data-dot="shell" type="button" aria-label="The shell"></button>
+
+  <section id="look" aria-label="How Mach 1 works" hidden>
+    <div class="tabs" role="tablist" aria-label="Parts of the robot">
+      <button type="button" role="tab" data-part="all" aria-selected="true">The scan</button>
+      <button type="button" role="tab" data-part="arm" aria-selected="false">Arm</button>
+      <button type="button" role="tab" data-part="wrist" aria-selected="false">Wrist camera</button>
+      <button type="button" role="tab" data-part="depth" aria-selected="false">Depth camera</button>
+      <button type="button" role="tab" data-part="wheels" aria-selected="false">Wheels</button>
+      <button type="button" role="tab" data-part="shell" aria-selected="false">Shell</button>
+    </div>
+    <div class="words" aria-live="polite">
+      <div data-text="all"><h2>A phone video, in 3D</h2><p>This is the real robot, rebuilt from a 28-second phone video. I cut the scan at the shoulder and elbow so the arm can bend. Only the wheels are modelled, so they can spin cleanly.</p></div>
+      <div data-text="arm" hidden><h2>It checks before it moves</h2><p>Every arm move is checked against a 3D picture of what’s around the robot. The arm folds in before the wheels move.</p></div>
+      <div data-text="wrist" hidden><h2>Finding the sock</h2><p>It raises its arm and swings it from side to side, scanning the floor with this camera. If something is in the way, it uses it to take a closer look: a sock becomes the next target, and a pet is left alone.</p></div>
+      <div data-text="depth" hidden><h2>Knowing what’s around it</h2><p>This camera measures depth. The robot reads it about eight times a second, so it can steer while it rolls instead of stopping between moves.</p></div>
+      <div data-text="wheels" hidden><h2>Rollers on the rim</h2><p>These are mecanum wheels. The angled rollers let the robot slide sideways as well as drive and turn, which helps it square up to a sock.</p></div>
+      <div data-text="shell" hidden><h2>It has a shell now</h2><p>This scan shows the robot without it. The finished one has a 3D-printed shell designed around it, covering the electronics, with openings for the ports and the speaker.</p></div>
+    </div>
+    <div class="btns">
+      <button class="btn main" id="lookClose" type="button">Back to the socks</button>
+      <a class="btn" href="index.html#mach1">The full story</a>
+    </div>
+  </section>
+
+  <!-- Shown instead of the 3D room when this browser can't draw it -->
+  <main id="fallback">
+    <img src="assets/mach-1.jpg" width="896" height="1195" alt="The Mach 1 robot: a black robot arm on a mobile base with cameras">
+    <p>Mach 1 is a robot I built to pick up socks. This page lets you drive a 3D scan of it, but the 3D didn’t load in this browser.</p>
+    <a class="btn" href="index.html#mach1">Read about Mach 1</a>
+  </main>
+
+  <script type="importmap">
+    { "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    } }
+  </script>
+  <script type="module" src="assets/mach-1/drive.js"></script>
+  <script>
+    // If the 3D room hasn't started by the time the page has loaded, show the plain version.
+    window.addEventListener('load', () => {
+      if (!document.body.classList.contains('scene-on')) document.body.classList.add('no-scene');
+    });
+  </script>
+</body>
+</html>

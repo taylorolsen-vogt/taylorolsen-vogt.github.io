@@ -122,9 +122,6 @@ nav {
 
 .nav-name:focus-visible,
 .mode-btn:focus-visible,
-.g-send:focus-visible,
-.g-close:focus-visible,
-.g-prompt:focus-visible,
 .tile:focus-visible,
 .quote-link:focus-visible,
 .filt:focus-visible,
@@ -204,6 +201,7 @@ nav {
 .mode-btn:hover:not(.active) { background: var(--rule); }
 
 .gideon-btn {
+  text-decoration: none;
   font-family: 'DM Sans', sans-serif;
   font-size: 11px;
   font-weight: 400;
@@ -263,178 +261,6 @@ nav {
 }
 
 .filt:hover:not(.active) { color: var(--ink); }
-
-.g-drawer {
-  position: fixed;
-  right: 0;
-  bottom: 0;
-  width: 360px;
-  max-width: 100%;
-  max-height: 70vh;
-  background: var(--ink);
-  color: var(--white);
-  border-left: 1px solid rgba(255, 255, 255, 0.1);
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  transform: translateY(102%);
-  /* Hidden once it has slid away, so a closed chat isn't in the Tab order */
-  visibility: hidden;
-  transition: transform 0.32s ease, visibility 0s linear 0.32s;
-  z-index: 650;
-  display: flex;
-  flex-direction: column;
-}
-
-/* The shadow only while open, so a closed drawer doesn't leave a grey smudge at the bottom of the page */
-.g-drawer.open {
-  transform: translateY(0);
-  visibility: visible;
-  transition: transform 0.32s ease, visibility 0s;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.36);
-}
-
-.g-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.8rem 1rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.g-title {
-  font-family: 'Cormorant', serif;
-  font-size: 1.35rem;
-  font-weight: 300;
-}
-
-.g-close {
-  border: none;
-  background: none;
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 22px;
-  cursor: pointer;
-}
-
-.g-msgs {
-  padding: 0.9rem 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-  overflow-y: auto;
-  flex: 1;
-}
-
-.g-msg {
-  font-size: 12px;
-  line-height: 1.6;
-  color: rgba(255, 255, 255, 0.82);
-}
-
-.g-msg.user {
-  color: rgba(255, 255, 255, 0.55);
-  text-align: right;
-}
-
-.g-action {
-  display: block;
-  margin-top: 0.45rem;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background: transparent;
-  color: var(--white);
-  font-family: 'DM Sans', sans-serif;
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  padding: 0.4rem 0.7rem;
-  cursor: pointer;
-}
-
-.g-action:hover,
-.g-action:focus-visible {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.45);
-}
-
-.g-prompt-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  margin-top: 0.2rem;
-}
-
-.g-prompt {
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: transparent;
-  color: rgba(255, 255, 255, 0.78);
-  font-family: 'DM Sans', sans-serif;
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  padding: 6px 8px;
-  cursor: pointer;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
-}
-
-.g-prompt:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.34);
-  color: var(--white);
-}
-
-.g-typing {
-  display: inline-flex;
-  gap: 4px;
-  align-items: center;
-  min-height: 12px;
-}
-
-.g-typing span {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.5);
-  animation: gtyping 1.2s ease-in-out infinite;
-}
-
-.g-typing span:nth-child(2) { animation-delay: 0.2s; }
-.g-typing span:nth-child(3) { animation-delay: 0.4s; }
-
-@keyframes gtyping {
-  0%, 80%, 100% { opacity: 0.3; transform: scale(1); }
-  40% { opacity: 0.95; transform: scale(1.35); }
-}
-
-.g-input-row {
-  display: flex;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.g-input {
-  flex: 1;
-  border: none;
-  background: transparent;
-  color: var(--white);
-  font-family: 'DM Sans', sans-serif;
-  font-size: 12px;
-  padding: 0.8rem 0.9rem;
-  outline: none;
-}
-
-.g-send {
-  border: none;
-  border-left: 1px solid rgba(255, 255, 255, 0.1);
-  background: transparent;
-  color: rgba(255, 255, 255, 0.75);
-  font-size: 12px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  padding: 0 0.9rem;
-  cursor: pointer;
-}
-
-.g-send:hover {
-  background: rgba(255, 255, 255, 0.12);
-  color: var(--white);
-}
 
 .tile {
   background: var(--white);
@@ -1048,6 +874,23 @@ nav {
   max-width: 700px;
 }
 
+/* ---- FAQ ---- */
+.faq { border-top: 1px solid var(--rule); max-width: none; scroll-margin-top: 94px; }
+.faq-list { max-width: 700px; border-top: 1px solid var(--rule); }
+.faq details { border-bottom: 1px solid var(--rule); }
+.faq summary {
+  display: flex; justify-content: space-between; align-items: center; gap: 1.5rem;
+  min-height: 56px; padding: 0.9rem 0; cursor: pointer; list-style: none;
+  font-size: 16px; line-height: 1.4; color: var(--ink);
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: '+'; font-size: 22px; font-weight: 300; line-height: 1; color: var(--mid); }
+.faq details[open] summary::after { content: '\2212'; }
+.faq summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.faq details p { font-size: 15px; line-height: 1.7; color: #45424a; padding: 0 2.5rem 1.3rem 0; text-wrap: pretty; }
+.faq details a { color: var(--ink); text-underline-offset: 3px; }
+#contact { scroll-margin-top: 94px; } /* clear of the nav and the filter bar */
+
 .site-footer {
   display: flex;
   flex-wrap: wrap;
@@ -1260,12 +1103,12 @@ body.p-lock { overflow: hidden; }
 
 <nav>
   <div class="nav-left">
-    <button class="gideon-btn" id="openGideon" type="button">Speak to Gideon</button>
+    <a class="gideon-btn" href="#faq">FAQ</a>
   </div>
   <div class="nav-right">
     <div class="mode-row">
       <a class="mode-btn active" href="index.html">Serious</a>
-      <a class="mode-btn" href="network.html">Network</a>
+      <a class="mode-btn" href="mach-1.html">Drive Mach 1</a>
     </div>
   </div>
 </nav>
@@ -1422,6 +1265,52 @@ body.p-lock { overflow: hidden; }
 </div>
 </div>
 
+<section class="content faq" id="faq" aria-labelledby="faqTitle">
+  <h2 class="page-title" id="faqTitle">Questions.</h2>
+  <div class="faq-list">
+    <details>
+      <summary>What do you do?</summary>
+      <p>I’m a software and hardware engineer in Boston. I build robots, iOS apps and AI systems. I run <a href="#redstone">Redstone Laboratories</a>, an applied engineering lab, and <a href="#lidi">LIDI</a>, a software and AI consultancy.</p>
+    </details>
+    <details>
+      <summary>Can I hire you?</summary>
+      <p>Yes, get in touch. I take on client work through LIDI: websites, apps and AI systems. <a href="#resilife">ResiLife</a>, an iPhone app on the App Store, is one example. For a project or a role, use <a href="#contact">the form below</a> or email <a href="mailto:taylor.olsen@outlook.com">taylor.olsen@outlook.com</a>. You can ask me for a CV there too.</p>
+    </details>
+    <details>
+      <summary>What can I try right now?</summary>
+      <p><a href="mach-1.html">Drive Mach 1</a>, look around <a href="#archive">The Archive</a>, shape a 3D model in <a href="#forge">FORGE</a>, or price a project with the <a href="#quotes">Quote Calculators</a>. They all run in your browser.</p>
+    </details>
+    <details>
+      <summary>Does Mach 1 really work by itself?</summary>
+      <p>Yes. In December 2026 it took a sock from an apartment floor to the laundry basket in 69 seconds with no help. It’s still a working prototype, so someone stays nearby when it runs. It isn’t for sale.</p>
+    </details>
+    <details>
+      <summary>Is the robot on the Drive Mach 1 page real?</summary>
+      <p>It’s a 3D scan of the real robot, made from a phone video. The room, the socks and the cat are made up, and so are the spinning wheels. On that page you’re driving the scan, not the robot itself.</p>
+    </details>
+    <details>
+      <summary>What is Gideon, and when can I use it?</summary>
+      <p><a href="#gideon">Gideon</a> is the AI agent and task manager I’m building for iPhone and Mac. You plan a project with it, and it does the work step by step and brings it back for you to review. It launches on February 1, 2027, as free early access. You can <a href="https://gideonone.ai/#beta" target="_blank" rel="noopener noreferrer">ask to join the beta</a> now.</p>
+    </details>
+    <details>
+      <summary>Which AI does Gideon use?</summary>
+      <p>The one you already have: Claude Code, Codex, OpenCode, Gemini, or a model running on your own Mac. They all share one memory, so work carries on from one to the next.</p>
+    </details>
+    <details>
+      <summary>What do you build with?</summary>
+      <p>Swift and SwiftUI for iPhone and Mac apps. Python and ROS for the robot. HTML, CSS, JavaScript and Three.js for the web.</p>
+    </details>
+    <details>
+      <summary>Is any of your code public?</summary>
+      <p>Yes. <a href="https://github.com/taylorolsen-vogt/xyzprint" target="_blank" rel="noopener noreferrer">xyzprint</a> is free and open source. It keeps a 3D printer working now that its maker’s downloads are gone.</p>
+    </details>
+    <details>
+      <summary>Who keeps this site up to date?</summary>
+      <p>I built it, and Gideon helps keep it current. I review every change before it goes live. The site sets no cookies and doesn’t track you.</p>
+    </details>
+  </div>
+</section>
+
 <section class="content" id="contact" aria-label="Contact Taylor Olsen-Vogt">
   <h2 class="page-title">Get in touch.</h2>
 
@@ -1471,31 +1360,11 @@ body.p-lock { overflow: hidden; }
   </div>
 </aside>
 
-<div class="g-drawer" id="gDrawer" role="dialog" aria-modal="false" aria-label="Speak to Gideon">
-  <div class="g-head">
-    <div class="g-title">Gideon</div>
-    <button class="g-close" id="gClose" type="button" aria-label="Close">×</button>
-  </div>
-  <div class="g-msgs" id="gMsgs">
-    <div class="g-msg">Hi. I'm Gideon. Ask me about projects, systems, or what to click next.</div>
-    <div class="g-prompt-row" id="gPrompts">
-      <button class="g-prompt" type="button" data-q="What should I click first?">Start Here</button>
-      <button class="g-prompt" type="button" data-q="Tell me about Taylor’s robotics.">Robotics</button>
-      <button class="g-prompt" type="button" data-q="Show me software highlights.">Software</button>
-    </div>
-  </div>
-  <div class="g-input-row">
-    <input class="g-input" id="gInput" type="text" placeholder="Ask Gideon...">
-    <button class="g-send" id="gSend" type="button">Send</button>
-  </div>
-</div>
-
 <footer class="site-footer">
   <span>&copy; 2026 Taylor Olsen-Vogt &middot; Boston, MA</span>
-  <span><a href="mailto:taylor.olsen@outlook.com">Email</a> &nbsp;&middot;&nbsp; <a href="network.html">Network</a> &nbsp;&middot;&nbsp; <a href="#top">Back to top</a></span>
+  <span><a href="mailto:taylor.olsen@outlook.com">Email</a> &nbsp;&middot;&nbsp; <a href="mach-1.html">Drive Mach 1</a> &nbsp;&middot;&nbsp; <a href="#faq">FAQ</a> &nbsp;&middot;&nbsp; <a href="#top">Back to top</a></span>
 </footer>
 
-<script src="assets/gideon-answers.js"></script>
 <script>
 const gridEl = document.getElementById('grid');
 const filterLayoutClasses = ['filter-hardware', 'filter-software', 'filter-marketing', 'filter-venture'];
@@ -1517,105 +1386,8 @@ document.querySelectorAll('.filt').forEach((b) => {
   });
 });
 
-const gDrawer = document.getElementById('gDrawer');
-const gOpenBtn = document.getElementById('openGideon');
-const gClose = document.getElementById('gClose');
-const gInput = document.getElementById('gInput');
-const gSend = document.getElementById('gSend');
-const gMsgs = document.getElementById('gMsgs');
-const gPrompts = document.getElementById('gPrompts');
-
-function openGideon() {
-  gDrawer.classList.add('open');
-  requestAnimationFrame(() => gInput.focus());
-}
-
-function closeGideon() {
-  if (!gDrawer.classList.contains('open')) return;
-  const hadFocus = gDrawer.contains(document.activeElement);
-  gDrawer.classList.remove('open');
-  if (hadFocus) gOpenBtn.focus({ preventScroll: true }); // not left on the hidden chat
-}
-
-function addGideonMessage(text, isUser = false, action = null) {
-  const m = document.createElement('div');
-  m.className = `g-msg${isUser ? ' user' : ''}`;
-  m.textContent = text;
-  if (action) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'g-action';
-    b.textContent = action.label;
-    b.addEventListener('click', action.run);
-    m.appendChild(b);
-  }
-  gMsgs.appendChild(m);
-  gMsgs.scrollTop = gMsgs.scrollHeight;
-}
-
-function gideonAction(hit) {
-  if (hit.open && projects[hit.open]) {
-    const title = projects[hit.open].title.replace(/<[^>]+>/g, '');
-    return { label: 'Open ' + title, run: () => { closeGideon(); openProject(hit.open, document.querySelector('[data-project="' + hit.open + '"]')); } };
-  }
-  if (hit.video) return { label: 'Watch the commercial', run: () => { closeGideon(); openVideo(); } };
-  if (hit.xyzprintCode) return { label: 'View xyzprint on GitHub', run: () => window.open(xyzprintUrl, '_blank', 'noopener,noreferrer') };
-  if (hit.linkedin) return { label: 'Open LinkedIn', run: () => window.open(linkedInUrl, '_blank', 'noopener,noreferrer') };
-  if (hit.beta) return { label: 'Join the beta', run: () => window.open(gideonSiteUrl + '#beta', '_blank', 'noopener') };
-  if (hit.filter) {
-    const btn = document.querySelector('.filt[data-f="' + hit.filter + '"]');
-    return btn && { label: hit.filter === 'all' ? 'Show all projects' : hit.filter === 'venture' ? 'Show the ventures' : 'Show ' + hit.filter, run: () => { closeGideon(); btn.click(); document.getElementById('grid').scrollIntoView({ behavior: 'smooth' }); } };
-  }
-  if (hit.go) {
-    const el = document.getElementById(hit.go);
-    const label = hit.go === 'contact' ? 'Go to the contact form' : 'Go to Taylor’s bio';
-    return el && { label, run: () => { closeGideon(); el.scrollIntoView({ behavior: 'smooth' }); } };
-  }
-  return null;
-}
-
-function gideonReply(text) {
-  return gideonAnswers.find((x) => x.re.test(text)) || gideonStart;
-}
-
-function sendToGideon() {
-  const text = gInput.value.trim();
-  if (!text) return;
-  addGideonMessage(text, true);
-  gInput.value = '';
-
-  const typing = document.createElement('div');
-  typing.className = 'g-msg';
-  typing.innerHTML = '<div class="g-typing"><span></span><span></span><span></span></div>';
-  gMsgs.appendChild(typing);
-  gMsgs.scrollTop = gMsgs.scrollHeight;
-
-  setTimeout(() => {
-    typing.remove();
-    const hit = gideonReply(text);
-    addGideonMessage(hit.a, false, gideonAction(hit));
-  }, 420);
-}
-
-gOpenBtn.addEventListener('click', openGideon);
-gClose.addEventListener('click', closeGideon);
-gSend.addEventListener('click', sendToGideon);
-gInput.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') sendToGideon();
-});
-
-if (gPrompts) {
-  gPrompts.querySelectorAll('.g-prompt').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      gInput.value = btn.dataset.q || '';
-      sendToGideon();
-    });
-  });
-}
-
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && gDrawer.classList.contains('open')) closeGideon();
-});
+const gideonSiteUrl = 'https://gideonone.ai/';
+const xyzprintUrl = 'https://github.com/taylorolsen-vogt/xyzprint';
 
 const videoOverlay = document.getElementById('videoOverlay');
 const videoPlayer = document.getElementById('videoPlayer');
@@ -1624,7 +1396,6 @@ const videoFallback = document.getElementById('videoFallback');
 
 let videoReturnFocus = null;
 function openVideo() {
-  closeGideon(); // the chat sits above the video; it keeps its messages for when it is opened again
   if (!videoOverlay.classList.contains('open')) videoReturnFocus = document.activeElement;
   videoOverlay.classList.add('open');
   videoClose.focus();
@@ -1716,6 +1487,7 @@ const projects = {
            'Its shell was designed around the robot and 3D printed. It covers the electronics and leaves openings for the ports and the speaker.',
            'It is a working prototype, run with someone nearby.'],
     facts: [['Goes by', 'Maggie'], ['Type', 'Mobile manipulator'], ['Senses', 'Head depth camera and wrist camera'], ['First socks', 'Delivered on its own, Nov 2026'], ['One sock', 'Floor to basket in 69 seconds, Dec 2026'], ['Body', 'Our own 3D-printed shell'], ['Finished', 'December 2026']],
+    links: [['Drive it in 3D', 'mach-1.html', true], ['Look closer', 'mach-1.html#closer']],
   },
   archive: {
     kicker: 'Science · Live', title: 'The <em>Archive</em>', status: 'Live',
@@ -1738,7 +1510,7 @@ const projects = {
            'On the iPhone you can switch a chat to Local: only the models on the phone answer, the chat stays there, and it works with no connection. Gideon\u2019s own sign-in stays locked in the Mac\u2019s Keychain, and the agents it sends to work never hold it.',
            'It also tests itself. Every night it goes through its own iPhone app screen by screen, the way a person would, confirms each problem it finds and fixes it in a separate copy.'],
     facts: [['Platforms', 'iPhone and Mac'], ['Role', 'Agent and task manager'], ['Launches', 'February 1, 2027, free early access'], ['Works with', 'Claude Code, Codex, OpenCode, Gemini or a model on the Mac'], ['Connects', 'Google Calendar and Drive, GitHub, Slack'], ['Offline', 'On-device chat on iPhone'], ['Memory', 'One memory shared by every model it uses'], ['Latest', 'A second check on finished work, Dec 2026']],
-    links: [['Speak to Gideon', '#gideon', true], ['Join the beta', gideonSiteUrl + '#beta'], ['Visit Gideon\u2019s site', gideonSiteUrl]],
+    links: [['Join the beta', gideonSiteUrl + '#beta', true], ['Visit Gideon\u2019s site', gideonSiteUrl]],
   },
   forge: {
     kicker: 'Software', title: 'FORGE', status: 'Prototype',
@@ -1802,7 +1574,6 @@ let pReturnFocus = null;
 function openProject(key, fromEl) {
   const p = projects[key];
   if (!p) return;
-  closeGideon(); // the chat sits above the panel and would cover its buttons; it keeps its messages
   closeVideo(); // a /#project link followed while the commercial plays would open the panel under it, sound still on
   const media = document.getElementById('pMedia');
   media.className = 'p-media' + (p.dark ? ' dark' : '') + (p.icon ? ' icon' : '') + (!p.img && !p.icon ? ' wash' : '');
@@ -1833,8 +1604,7 @@ function openProject(key, fromEl) {
     const a = document.createElement('a');
     a.className = 'p-link' + (primary ? ' primary' : '');
     a.textContent = label; a.href = href;
-    if (href === '#gideon') a.addEventListener('click', (e) => { e.preventDefault(); closeProject(); openGideon(); });
-    else if (href === '#commercial') a.addEventListener('click', (e) => { e.preventDefault(); closeProject(); openVideo(); });
+    if (href === '#commercial') a.addEventListener('click', (e) => { e.preventDefault(); closeProject(); openVideo(); });
     else if (/^https?:/.test(href)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
     links.appendChild(a);
   });

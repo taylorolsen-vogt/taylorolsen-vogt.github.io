@@ -1,9 +1,8 @@
 // Checks that the site only shows finished projects.
 //
 // Taylor's rule (Nov 2026): only finished work goes on the site; planned
-// projects stay in Gideon until they're ready. This fails if a tile, panel,
-// Network-desk paper, link or chat answer points at a project that isn't in
-// FINISHED below, if a tile carries an unfinished label ("In design",
+// projects stay in Gideon until they're ready. This fails if a tile, panel
+// or link points at a project that isn't in FINISHED below, if a tile carries an unfinished label ("In design",
 // "Early concept", "Coming soon" ...), or if serious.html has drifted from
 // index.html.
 //
@@ -13,7 +12,7 @@
 // Run: node .github/check-site.mjs   (no install needed; exits 1 on a problem)
 // It lives in .github so GitHub Pages doesn't publish it.
 
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -33,7 +32,7 @@ const TILE_ALIASES = { quote: 'quotes', commercial: null };
 
 // Hash links that aren't projects (sections and filters).
 const NOT_PROJECTS = new Set([
-  'top', 'main', 'grid', 'contact', 'commercial', 'about', 'bio',
+  'top', 'main', 'grid', 'contact', 'faq', 'commercial', 'about', 'bio',
   'hardware', 'software', 'marketing', 'venture', 'all',
 ]);
 
@@ -65,7 +64,7 @@ if (index !== serious) {
   problems.push('serious.html is not an exact copy of index.html. Run: cp index.html serious.html');
 }
 
-for (const file of ['index.html', 'network.html']) {
+for (const file of ['index.html', 'mach-1.html']) {
   const text = read(file);
 
   each(text, /data-project="([a-z0-9]+)"/g, (m) => checkKey(file, text, m.index, m[1], 'Tile'));
@@ -91,17 +90,6 @@ for (const file of ['index.html', 'network.html']) {
     checkKey(file, text, m.index, m[1], 'Link to project');
   });
 
-  // Network desk papers: project: { key: 'x', ... }
-  each(text, /project:\s*\{\s*key:\s*'([^']*)'/g, (m) => checkKey(file, text, m.index, m[1], 'Desk paper'));
-
-  if (file === 'network.html') {
-    const papers = [...text.matchAll(/makePaper\(\{[^}]*project:\s*\{\s*key:\s*'([^']+)'/g)].map(m => m[1]).sort();
-    const cards = [...text.matchAll(/class="fb-card" href="index\.html#([^"]+)"/g)].map(m => m[1]).sort();
-    if (!papers.length || papers.join(',') !== cards.join(',')) {
-      problems.push(`Network projects differ between desk (${papers.join(', ')}) and fallback (${cards.join(', ')}).`);
-    }
-  }
-
   // Status labels drawn on tiles with CSS (content: '...') or set on panels (status: '...').
   each(text, /(?:content|status):\s*'([^']*)'/g, (m) => {
     if (UNFINISHED_LABELS.test(m[1])) {
@@ -120,7 +108,7 @@ for (const file of ['index.html', 'network.html']) {
 
 // gideon-confirmation.html passes people on to 'your email is confirmed', so only
 // Gideon's sign-up emails may lead there, never a link a visitor can press.
-for (const file of ['index.html', 'network.html', 'assets/gideon-answers.js']) {
+for (const file of ['index.html', 'mach-1.html']) {
   const text = read(file);
   each(text, /(["'])(?:\.?\/)?gideon-confirmation\.html/g, (m) => problems.push(`${file}:${lineOf(text, m.index)}: ` +
     `links to gideon-confirmation.html, which tells visitors their sign-up is confirmed.`));
@@ -136,13 +124,6 @@ for (const file of ['index.html', 'network.html', 'assets/gideon-answers.js']) {
     const body = index.slice(start, end === -1 ? undefined : end);
     each(body, /\n {2}([A-Za-z0-9_]+)\s*:\s*\{/g, (m) => checkKey('index.html', index, start + m.index + 1, m[1], 'Project panel'));
   }
-}
-
-// --- Speak to Gideon: answers that open a panel ---
-{
-  const file = 'assets/gideon-answers.js';
-  const text = existsSync(join(root, file)) ? read(file) : '';
-  each(text, /\bopen:\s*'([^']*)'/g, (m) => checkKey(file, text, m.index, m[1], 'Chat answer opens'));
 }
 
 // --- Search engines ---
