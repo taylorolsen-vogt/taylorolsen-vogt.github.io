@@ -1317,7 +1317,7 @@ body.p-lock { overflow: hidden; }
     <div class="tile-overlay"></div>
     <div class="tile-label">
       <div class="tile-kicker">Hardware · Robotics</div>
-      <div class="tile-name">Mach 1</div>
+      <div class="tile-name">Mach 1 <em>“Maggie”</em></div>
     </div>
   </div>
 
@@ -1703,7 +1703,7 @@ if (contactForm && window.fetch && window.FormData) {
 // ---- Project panels: each tile opens a page-in-a-panel with its picture, story and links ----
 const projects = {
   mach1: {
-    kicker: 'Hardware · Robotics', title: 'Mach <em>1</em>', status: 'Working prototype',
+    kicker: 'Hardware · Robotics', title: 'Mach 1 <em>“Maggie”</em>', status: 'Working prototype',
     img: 'assets/mach-1.jpg', alt: 'The Mach 1 robot: a black robot arm on a mobile base with cameras',
     text: ['Mach 1 is a mobile robot with an arm and cameras, built to tidy the floor of a home.',
            'Finished in December 2026, it now goes by Maggie. Its job is socks: it looks around the room, drives to a sock, squares up to it, picks it up and drops it in the laundry basket. It delivered its first socks on its own in November 2026, in a practice area set up for it. On 12 December it fetched a sock from an apartment floor and put it in the basket in 69 seconds, with no help.',
@@ -1888,7 +1888,8 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeProje
 // This works on arrival and when the address changes while the page is already
 // open (for example a link pasted into a tab that is showing the site).
 function openFromHash(onArrival) {
-  const key = location.hash.slice(1);
+  const fragment = location.hash.slice(1);
+  const key = fragment.toLowerCase() === 'maggie' ? 'mach1' : fragment;
   if (key && key !== 'commercial') closeVideo(); // a link to another part of the page stops the commercial
   if (projects[key]) { openProject(key, document.querySelector('[data-project="' + key + '"]')); return; }
   const filterBtn = key && document.querySelector('.filt[data-f="' + key + '"]');
