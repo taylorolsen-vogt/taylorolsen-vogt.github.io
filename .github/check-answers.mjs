@@ -9,6 +9,13 @@ const LOGIN = 'This site has no accounts', CONFIRM = 'If you’ve just confirmed
   GIDEON = 'I am Gideon', SLACK = 'Yes: with Slack connected', FORGE = 'FORGE is a 3D', MACH = 'Mach 1 is a home robot', BUY = 'Mach 1, also called Maggie', MACH2 = 'This page only shows work', XYZ = 'xyzprint is a free',
   NOTHERE = 'That one isn’t on this site', NOMATCH = 'I only know about Taylor', LATEST = 'The latest, from';
 const cases = [
+  ['Does Gideon run offline on Mac?', 'On the iPhone, once'],
+  ['Does Gideon work offline on macOS?', 'On the iPhone, once'],
+  ['Does Gideon support Slack on Mac?', SLACK],
+  ['What’s new in the Mac version of Gideon?', 'The latest on me, Gideon'],
+  ['What’s new with Gideon on macOS?', 'The latest on me, Gideon'],
+  ['Gideon, does ResiLife run on a Mac?', 'ResiLife is an iPhone app'],
+  ['Gideon, can I get xyz print for Mac?', XYZ],
   ['What’s Taylor’s LinkedIn?', 'Taylor’s LinkedIn profile'],
   ['Do you have social links?', 'Taylor’s LinkedIn profile'],
   ['Is Taylor on Instagram?', 'That isn’t listed here'],
@@ -63,11 +70,16 @@ for (const q of ['Can I see your code?', 'Any open-source projects?', 'Where is 
     throw new Error('Expected a direct xyzprint GitHub link for ' + q);
   }
 }
-for (const q of ['Where do I download the Mac app for Gideon?', 'What macOS version does Gideon require?', 'Will Gideon run on my MacBook?']) {
+for (const q of [
+  'Where do I download the Mac app for Gideon?', 'What macOS version does Gideon require?',
+  'Will Gideon run on my MacBook?', 'Does Gideon work on Mac?', 'Does Gideon work on my MacBook?',
+  'Can I use Gideon on my Mac?', 'Is Gideon available for Mac?', 'Can I get Gideon for my Mac?',
+  'Does Gideon support macOS?', 'Is Gideon compatible with my iMac?'
+]) {
   const hit = gideonAnswers.find(x => x.re.test(q));
   if (!hit?.macDownload || !hit.a.includes('macOS 14 or newer')) throw new Error('Missing Mac download or requirements for ' + q);
 }
-for (const q of ['Can I download Gideon?', 'Can I get Gideon for Mac and iPhone?']) {
+for (const q of ['How much does the Mac version of Gideon cost?', 'Can I download Gideon?', 'Can I get Gideon for Mac and iPhone?']) {
   if (!gideonAnswers.find(x => x.re.test(q))?.get) throw new Error('Expected general download for ' + q);
 }
 const bad = cases.filter(([q, want]) => !answer(q).startsWith(want));
