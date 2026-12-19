@@ -94,6 +94,14 @@ for (const file of ['index.html', 'network.html']) {
   // Network desk papers: project: { key: 'x', ... }
   each(text, /project:\s*\{\s*key:\s*'([^']*)'/g, (m) => checkKey(file, text, m.index, m[1], 'Desk paper'));
 
+  if (file === 'network.html') {
+    const papers = [...text.matchAll(/makePaper\(\{[^}]*project:\s*\{\s*key:\s*'([^']+)'/g)].map(m => m[1]).sort();
+    const cards = [...text.matchAll(/class="fb-card" href="index\.html#([^"]+)"/g)].map(m => m[1]).sort();
+    if (!papers.length || papers.join(',') !== cards.join(',')) {
+      problems.push(`Network projects differ between desk (${papers.join(', ')}) and fallback (${cards.join(', ')}).`);
+    }
+  }
+
   // Status labels drawn on tiles with CSS (content: '...') or set on panels (status: '...').
   each(text, /(?:content|status):\s*'([^']*)'/g, (m) => {
     if (UNFINISHED_LABELS.test(m[1])) {
