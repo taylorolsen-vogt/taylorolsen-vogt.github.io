@@ -110,6 +110,14 @@ for (const file of ['index.html', 'network.html']) {
   });
 }
 
+// gideon-confirmation.html passes people on to 'your email is confirmed', so only
+// Gideon's sign-up emails may lead there, never a link a visitor can press.
+for (const file of ['index.html', 'network.html', 'assets/gideon-answers.js']) {
+  const text = read(file);
+  each(text, /(["'])(?:\.?\/)?gideon-confirmation\.html/g, (m) => problems.push(`${file}:${lineOf(text, m.index)}: ` +
+    `links to gideon-confirmation.html, which tells visitors their sign-up is confirmed.`));
+}
+
 // The project panels: const projects = { key: { ... }, ... };
 {
   const start = index.indexOf('const projects = {');
