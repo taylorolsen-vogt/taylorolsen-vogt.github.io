@@ -58,6 +58,11 @@ if (!answer('Does Gideon work with OpenCode?').includes('OpenCode')) {
   console.error('The supported tools answer must mention OpenCode.');
   process.exit(1);
 }
+for (const q of ['Can I see your code?', 'Any open-source projects?', 'Where is the xyzprint repo?', 'Is xyzprint open source?']) {
+  if (!gideonAnswers.find(x => x.re.test(q))?.xyzprintCode) {
+    throw new Error('Expected a direct xyzprint GitHub link for ' + q);
+  }
+}
 const bad = cases.filter(([q, want]) => !answer(q).startsWith(want));
 for (const [q, want] of bad) console.error(`Wrong answer for "${q}": wanted "${want}…", got "${answer(q).slice(0, 40)}…"`);
 if (bad.length) process.exit(1);

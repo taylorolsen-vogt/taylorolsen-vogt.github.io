@@ -1559,6 +1559,7 @@ function gideonAction(hit) {
     return { label: 'Open ' + title, run: () => { closeGideon(); openProject(hit.open, document.querySelector('[data-project="' + hit.open + '"]')); } };
   }
   if (hit.video) return { label: 'Watch the commercial', run: () => { closeGideon(); openVideo(); } };
+  if (hit.xyzprintCode) return { label: 'View xyzprint on GitHub', run: () => window.open(xyzprintUrl, '_blank', 'noopener,noreferrer') };
   if (hit.linkedin) return { label: 'Open LinkedIn', run: () => window.open(linkedInUrl, '_blank', 'noopener,noreferrer') };
   if (hit.beta) return { label: 'Join the beta', run: () => window.open(gideonSiteUrl + '#beta', '_blank', 'noopener') };
   if (hit.filter) {
@@ -1757,7 +1758,7 @@ const projects = {
            'It also keeps watch. If a print stops partway, it notes about which layer it reached, says what happened and can carry on from there.',
            'It is free and open source, for anyone who still has one of these printers. It has been tested on the da Vinci mini w+.'],
     facts: [['Runs on', 'Mac'], ['Printer', 'XYZprinting da Vinci mini w+'], ['Prints', 'Over USB, with pause, resume and cancel'], ['Built with', 'Python, Swift and Three.js'], ['Licence', 'MIT, free to use']],
-    links: [['See it on GitHub', 'https://github.com/taylorolsen-vogt/xyzprint', true]],
+    links: [['See it on GitHub', xyzprintUrl, true]],
   },
   resilife: {
     kicker: 'App', title: 'ResiLife', status: 'Client work',
