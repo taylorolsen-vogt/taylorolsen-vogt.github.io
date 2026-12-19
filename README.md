@@ -12,6 +12,7 @@ GitHub Pages publishes it on every push to main; a small Cloudflare Worker (`.gi
   - `assets/mach-1/drive.js` is the room, the driving and the camera; `robot.js` the robot; `kiki.js` the dog.
   - The shell is the robot's own print files (`splat-robot/twin/assets/*.stl` on Taylor's Mac: front cover, back, sump bin, pegs, belly pan), packed into `shell.bin` as int16 in 1/100 mm; the piece order and triangle counts are in `SHELL`. The arm, wheels and cameras are drawn in code from measurements. Waveshare's own arm meshes are not used, because they come without a clear licence.
   - "Take the shell off" fetches `scan.splat` (about 10 MB, only when pressed): the 4 December 2026 Gaussian splat of the robot without its shell, made from 212 photos, trimmed of floor and haze, drawn with the GaussianSplats3D library.
+  - After changing anything in `assets/mach-1/`, run `node .github/stamp.mjs`. It updates the `?v=` on each file's address, so returning visitors don't get an old copy their browser saved. `npm test` fails if it's needed.
   - If the 3D can't load, the page shows a photo and a link instead. A visitor's best time is kept only in their own browser.
 - `network.html` – only forwards old links to `mach-1.html`. It was the Network page until December 2026.
 - `gideon-confirmation.html` – the page people land on after confirming their email; on an iPhone, iPad or Mac it opens the Gideon app (`gideon1://`), and goes back to the portfolio if the app does not open.

@@ -2,8 +2,8 @@
 // Used by mach-1.html. README.md explains the model and the scan.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { buildRobot, SHOULDER, UPPER, GRIP_LENGTH } from './robot.js';
-import { buildKiki } from './kiki.js';
+import { buildRobot, SHOULDER, UPPER, GRIP_LENGTH } from './robot.js?v=35f9f4db';
+import { buildKiki } from './kiki.js?v=43fc8e15';
 
 const $ = (id) => document.getElementById(id);
 const clamp = THREE.MathUtils.clamp;
@@ -28,7 +28,7 @@ const POSE = {
   floor: { y: 42, z: 350 },
   basket: { y: 470, z: 425 },
 };
-const SCAN = { url: 'assets/mach-1/scan.splat', bytes: 10258208 };
+const SCAN = { url: 'assets/mach-1/scan.splat?v=abc85695', bytes: 10258208 };
 
 const SOCKS = [ // colour, stripe, heel and toe
   ['#b9a3d6', '#f4eefb', '#7d62a8'],

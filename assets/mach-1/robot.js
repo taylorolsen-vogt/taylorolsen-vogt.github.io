@@ -17,7 +17,7 @@ export const WHEELS = [
   { x: 101, y: 48.5, z: -100, r: 48.5, w: 48, hand: 1 },
 ];
 // triangles in each shell piece, in the order they are stored; nine int16 each, in 1/100 mm
-const SHELL = { url: 'assets/mach-1/shell.bin', pieces: [4014, 4150, 1864, 2336, 474, 796] };
+const SHELL = { url: 'assets/mach-1/shell.bin?v=e4593a71', pieces: [4014, 4150, 1864, 2336, 474, 796] };
 
 export async function buildRobot(renderer) {
   const pm = new THREE.PMREMGenerator(renderer);
