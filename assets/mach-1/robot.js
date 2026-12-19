@@ -62,9 +62,12 @@ export async function buildRobot(renderer) {
   for (const x of [-47.5, -9.5, 15, 47.5]) add(body, cyl(x === 15 ? 3.4 : 5.2, 1.6), M.lens, x, 60.5, 183.6, H);
   add(body, cyl(38, 2, 48), M.dark, 1, 125, 150.2, H);                     // microphone ring in the front
   add(body, new THREE.TorusGeometry(33, 1.6, 8, 48), M.metal, 1, 125, 151.4);
-  add(body, cyl(8, 4), M.steel, -21, 62, -176, H);                         // power switch and plug at the back
-  add(body, new THREE.CylinderGeometry(1.6, 2.8, 13, 12), M.steel, -21, 65, -183, -H + 0.35);
-  add(body, box(17, 9.5, 6), M.yellow, -66, 62, -174);
+  // power switch and plug, each in its own hole in the back of the shell
+  add(body, cyl(8, 3, 6), M.steel, -21, 112, -176, H);
+  add(body, cyl(5, 5), M.steel, -21, 112, -177, H);
+  add(body, new THREE.CylinderGeometry(2.6, 1.6, 13, 12), M.steel, -21, 114, -184, H + 0.35);
+  add(body, box(15.6, 8.1, 8, 1.2), M.yellow, -66, 100, -172.5);
+  for (const x of [-69.6, -62.4]) add(body, cyl(2.2, 1), M.dark, x, 100, -176.2, H);
 
   // ── Wheels: mecanum, nine rollers leaning 45° round each rim ──
   const UP = new THREE.Vector3(0, 1, 0);

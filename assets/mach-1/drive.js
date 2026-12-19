@@ -2,7 +2,7 @@
 // Used by mach-1.html. README.md explains the model and the scan.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { buildRobot, SHOULDER, UPPER, GRIP_LENGTH } from './robot.js?v=35f9f4db';
+import { buildRobot, SHOULDER, UPPER, GRIP_LENGTH } from './robot.js?v=05acf4d8';
 import { buildKiki } from './kiki.js?v=43fc8e15';
 
 const $ = (id) => document.getElementById(id);
