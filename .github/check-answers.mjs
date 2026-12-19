@@ -63,6 +63,13 @@ for (const q of ['Can I see your code?', 'Any open-source projects?', 'Where is 
     throw new Error('Expected a direct xyzprint GitHub link for ' + q);
   }
 }
+for (const q of ['Where do I download the Mac app for Gideon?', 'What macOS version does Gideon require?', 'Will Gideon run on my MacBook?']) {
+  const hit = gideonAnswers.find(x => x.re.test(q));
+  if (!hit?.macDownload || !hit.a.includes('macOS 14 or newer')) throw new Error('Missing Mac download or requirements for ' + q);
+}
+for (const q of ['Can I download Gideon?', 'Can I get Gideon for Mac and iPhone?']) {
+  if (!gideonAnswers.find(x => x.re.test(q))?.get) throw new Error('Expected general download for ' + q);
+}
 const bad = cases.filter(([q, want]) => !answer(q).startsWith(want));
 for (const [q, want] of bad) console.error(`Wrong answer for "${q}": wanted "${want}…", got "${answer(q).slice(0, 40)}…"`);
 if (bad.length) process.exit(1);

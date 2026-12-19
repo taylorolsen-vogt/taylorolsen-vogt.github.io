@@ -1561,6 +1561,7 @@ function gideonAction(hit) {
   if (hit.video) return { label: 'Watch the commercial', run: () => { closeGideon(); openVideo(); } };
   if (hit.xyzprintCode) return { label: 'View xyzprint on GitHub', run: () => window.open(xyzprintUrl, '_blank', 'noopener,noreferrer') };
   if (hit.linkedin) return { label: 'Open LinkedIn', run: () => window.open(linkedInUrl, '_blank', 'noopener,noreferrer') };
+  if (hit.macDownload) return { label: 'Download for Mac', run: () => window.open(gideonMacUrl, '_blank', 'noopener') };
   if (hit.get) return { label: 'Get Gideon', run: () => window.open(gideonSiteUrl, '_blank', 'noopener') };
   if (hit.beta) return { label: 'Join the beta', run: () => window.open(gideonSiteUrl + '#beta', '_blank', 'noopener') };
   if (hit.filter) {
@@ -1738,8 +1739,8 @@ const projects = {
            'It works with the AI you already use: Claude Code, Codex, OpenCode, Gemini, or a model running on the Mac itself. They all share one memory of how you want things done, the people involved and the decisions made, so work carries on from one to the next. You can see everything it remembers, and have it forget anything.',
            'On the iPhone you can switch a chat to Local: only the models on the phone answer, the chat stays there, and it works with no connection. Gideon\u2019s own sign-in stays locked in the Mac\u2019s Keychain, and the agents it sends to work never hold it.',
            'It also tests itself. Every night it goes through its own iPhone app screen by screen, the way a person would, confirms each problem it finds and fixes it in a separate copy.'],
-    facts: [['Platforms', 'iPhone and Mac'], ['Role', 'Agent and task manager'], ['Get it', 'Mac: free download. iPhone: join the beta'], ['Full launch', 'February 1, 2027, free early access'], ['Works with', 'Claude Code, Codex, OpenCode, Gemini or a model on the Mac'], ['Connects', 'Google Calendar and Drive, GitHub, Slack'], ['Offline', 'On-device chat on iPhone'], ['Memory', 'One memory shared by every model it uses'], ['Latest', 'A second check on finished work, Dec 2026']],
-    links: [['Download for Mac', gideonSiteUrl + 'mac.html', true], ['Join the iPhone beta', gideonSiteUrl + '#beta'], ['Speak to Gideon', '#gideon'], ['Visit Gideon\u2019s site', gideonSiteUrl]],
+    facts: [['Platforms', 'iPhone and Mac'], ['Role', 'Agent and task manager'], ['Get it', 'Mac: free download for macOS 14 or newer. iPhone: join the beta'], ['Full launch', 'February 1, 2027, free early access'], ['Works with', 'Claude Code, Codex, OpenCode, Gemini or a model on the Mac'], ['Connects', 'Google Calendar and Drive, GitHub, Slack'], ['Offline', 'On-device chat on iPhone'], ['Memory', 'One memory shared by every model it uses'], ['Latest', 'A second check on finished work, Dec 2026']],
+    links: [['Download for Mac', gideonMacUrl, true], ['Join the iPhone beta', gideonSiteUrl + '#beta'], ['Speak to Gideon', '#gideon'], ['Visit Gideon\u2019s site', gideonSiteUrl]],
   },
   forge: {
     kicker: 'Software', title: 'FORGE', status: 'Prototype',
