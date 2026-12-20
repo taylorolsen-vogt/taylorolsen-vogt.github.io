@@ -687,7 +687,7 @@ nav {
   inset: 0;
   background: rgba(14, 14, 14, 0.55);
   backdrop-filter: blur(3px);
-  z-index: 610;
+  z-index: 630;
   opacity: 0;
   pointer-events: none;
   /* Hidden once it has faded, so the closed video's buttons aren't in the Tab order */
@@ -1406,6 +1406,7 @@ function openVideo() {
   if (!videoOverlay.classList.contains('open')) videoReturnFocus = document.activeElement;
   videoOverlay.classList.add('open');
   videoClose.focus();
+  pPanel.inert = true;
   videoFallback.style.display = 'none';
   videoPlayer.style.display = 'block';
   const playPromise = videoPlayer.play();
@@ -1420,6 +1421,7 @@ function openVideo() {
 function closeVideo() {
   if (!videoOverlay.classList.contains('open')) return;
   videoOverlay.classList.remove('open');
+  pPanel.inert = false;
   videoPlayer.pause();
   videoPlayer.currentTime = 0;
   if (videoReturnFocus && videoReturnFocus.isConnected && videoReturnFocus !== document.body) videoReturnFocus.focus({ preventScroll: true });
@@ -1436,9 +1438,6 @@ document.querySelectorAll('.tile-video').forEach((tile) => {
 videoClose.addEventListener('click', closeVideo);
 videoOverlay.addEventListener('click', (e) => {
   if (e.target === videoOverlay) closeVideo();
-});
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && videoOverlay.classList.contains('open')) closeVideo();
 });
 
 videoPlayer.addEventListener('error', () => {
@@ -1643,7 +1642,7 @@ function openProject(key, fromEl) {
     const a = document.createElement('a');
     a.className = 'p-link' + (primary ? ' primary' : '');
     a.textContent = label; a.href = href;
-    if (href === '#commercial') a.addEventListener('click', (e) => { e.preventDefault(); closeProject(); openVideo(); });
+    if (href === '#commercial') a.addEventListener('click', (e) => { e.preventDefault(); a.focus({ preventScroll: true }); openVideo(); });
     else if (/^https?:/.test(href)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
     else if (href.endsWith('.stl')) a.download = '';
     links.appendChild(a);
@@ -1700,7 +1699,11 @@ document.addEventListener('keydown', (e) => {
   else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
 });
 pOverlay.addEventListener('click', closeProject);
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeProject(); });
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || e.repeat) return;
+  if (videoOverlay.classList.contains('open')) closeVideo();
+  else closeProject();
+});
 // A link such as /#mach1 opens straight onto that project, /#hardware (or software, marketing,
 // venture) shows the tiles with that filter on, and /#commercial goes to the commercial.
 // This works on arrival and when the address changes while the page is already
