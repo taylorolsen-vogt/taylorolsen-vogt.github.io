@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 270" role="img" aria-labelledby="title desc">
+  <title id="title">How power beaming works</title>
+  <desc id="desc">A transmitter directs energy across an air gap to a receiver that converts it back into electricity.</desc>
+  <defs>
+    <linearGradient id="beam">
+      <stop stop-color="#b5a3fc" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#8acfff" stop-opacity=".16"/>
+    </linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1" fill="#49495e"/>
+    </pattern>
+  </defs>
+  <rect width="600" height="270" fill="#181824"/>
+  <rect width="600" height="270" fill="url(#grid)"/>
+  <path d="M132 101L468 67V167L132 133Z" fill="url(#beam)"/>
+  <g fill="none" stroke-linecap="round" stroke-width="3">
+    <path d="M132 101L468 67M132 133L468 167" stroke="#c5c0ff" stroke-width="1.5"/>
+    <path d="M218 117H382L370 108M382 117L370 126" stroke="#fff"/>
+    <path d="M38 117H100M500 117H562L552 109M562 117L552 125" stroke="#dcdcef"/>
+    <rect x="100" y="81" width="32" height="72" rx="8" fill="#39344e" stroke="#cebaff"/>
+    <rect x="468" y="57" width="32" height="120" rx="8" fill="#24364c" stroke="#a1dcff"/>
+    <path d="M116 96V138M484 72V162" stroke="#fff" stroke-dasharray="2 9"/>
+  </g>
+  <g fill="#faf9ff" font-family="Arial, sans-serif" font-size="23" text-anchor="middle">
+    <text x="116" y="220">Transmitter</text>
+    <text x="300" y="220" fill="#c5c6df">Air gap</text>
+    <text x="484" y="220">Receiver</text>
+  </g>
+</svg>
