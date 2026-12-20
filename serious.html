@@ -1612,7 +1612,8 @@ function openProject(key, fromEl) {
     else if (href.endsWith('.stl')) a.download = '';
     links.appendChild(a);
   });
-  pReturnFocus = fromEl || null;
+  // Keep the original tile when a panel links to a project outside the current filter.
+  if (!pPanel.classList.contains('open')) pReturnFocus = fromEl;
   history.replaceState(null, '', '#' + key);
   pPanel.scrollTop = 0;
   pPanel.classList.add('open'); pOverlay.classList.add('open');
@@ -1627,7 +1628,9 @@ function closeProject() {
   pPanel.setAttribute('aria-hidden', 'true');
   document.body.classList.remove('p-lock');
   history.replaceState(null, '', location.pathname + location.search);
-  if (pReturnFocus) pReturnFocus.focus();
+  const target = pReturnFocus?.getClientRects().length ? pReturnFocus : document.querySelector('.filt.active');
+  target?.focus();
+  pReturnFocus = null;
 }
 
 document.querySelectorAll('.tile[data-project]').forEach((tile) => {
