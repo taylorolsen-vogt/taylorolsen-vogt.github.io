@@ -1423,9 +1423,18 @@ const videoPlayer = document.getElementById('videoPlayer');
 const videoClose = document.getElementById('videoClose');
 const videoFallback = document.getElementById('videoFallback');
 
+// Opening a project or the commercial adds a step to the browser's history, so Back (or a swipe
+// back on a phone) closes it instead of leaving the site. panelSteps is how many steps the open
+// panel is from the page it was opened over; 0 means the visitor arrived straight on it.
+let panelSteps = 0;
+
 let videoReturnFocus = null;
 function openVideo() {
-  if (!videoOverlay.classList.contains('open')) videoReturnFocus = document.activeElement;
+  if (!videoOverlay.classList.contains('open')) {
+    videoReturnFocus = document.activeElement;
+    if (panelSteps) panelSteps += 1;
+    history.pushState({ video: true, steps: panelSteps }, '');
+  }
   videoOverlay.classList.add('open');
   videoClose.focus();
   pPanel.inert = true;
@@ -1440,7 +1449,7 @@ function openVideo() {
   }
 }
 
-function closeVideo() {
+function hideVideo() {
   if (!videoOverlay.classList.contains('open')) return;
   videoOverlay.classList.remove('open');
   pPanel.inert = false;
@@ -1448,6 +1457,12 @@ function closeVideo() {
   videoPlayer.currentTime = 0;
   if (videoReturnFocus && videoReturnFocus.isConnected && videoReturnFocus !== document.body) videoReturnFocus.focus({ preventScroll: true });
   videoReturnFocus = null;
+}
+
+function closeVideo() {
+  if (!videoOverlay.classList.contains('open')) return;
+  hideVideo();
+  if (history.state?.video) history.back();
 }
 
 document.querySelectorAll('.tile-video').forEach((tile) => {
@@ -1631,10 +1646,10 @@ function showQuoteExample(media, title, group, choices, describe) {
   media.appendChild(demo);
 }
 
-function openProject(key, fromEl) {
+function openProject(key, fromEl, fromAddress = false, onArrival = false) {
   const p = projects[key];
   if (!p) return;
-  closeVideo(); // a /#project link followed while the commercial plays would open the panel under it, sound still on
+  hideVideo(); // a /#project link followed while the commercial plays would open the panel under it, sound still on
   const media = document.getElementById('pMedia');
   media.className = 'p-media' + (p.dark ? ' dark' : '') + (p.icon ? ' icon' : '') + (!p.img && !p.icon ? ' wash' : '');
   media.innerHTML = '';
@@ -1681,8 +1696,16 @@ function openProject(key, fromEl) {
     links.appendChild(a);
   });
   // Keep the original tile when a panel links to a project outside the current filter.
-  if (!pPanel.classList.contains('open')) pReturnFocus = fromEl;
-  history.replaceState(null, '', '#' + key);
+  const wasOpen = pPanel.classList.contains('open');
+  if (!wasOpen) pReturnFocus = fromEl;
+  if (fromAddress) {
+    const arrived = onArrival || (wasOpen && !panelSteps);
+    panelSteps = history.state?.steps ?? (arrived ? 0 : panelSteps + 1);
+    history.replaceState({ steps: panelSteps }, '', '#' + key);
+  } else {
+    panelSteps = 1;
+    history.pushState({ steps: panelSteps }, '', '#' + key);
+  }
   pPanel.scrollTop = 0;
   pPanel.classList.add('open'); pOverlay.classList.add('open');
   pPanel.setAttribute('aria-hidden', 'false');
@@ -1690,15 +1713,23 @@ function openProject(key, fromEl) {
   document.getElementById('pClose').focus({ preventScroll: true });
 }
 
-function closeProject() {
+function hideProject() {
   if (!pPanel.classList.contains('open')) return;
   pPanel.classList.remove('open'); pOverlay.classList.remove('open');
   pPanel.setAttribute('aria-hidden', 'true');
   document.body.classList.remove('p-lock');
-  history.replaceState(null, '', location.pathname + location.search);
   const target = pReturnFocus?.getClientRects().length ? pReturnFocus : document.querySelector('.filt.active');
-  target?.focus();
+  target?.focus({ preventScroll: panelSteps > 0 }); // the page is still where the visitor left it
   pReturnFocus = null;
+  panelSteps = 0;
+}
+
+function closeProject() {
+  if (!pPanel.classList.contains('open')) return;
+  const steps = panelSteps;
+  hideProject();
+  if (steps) history.go(-steps);
+  else history.replaceState(null, '', location.pathname + location.search);
 }
 
 document.querySelectorAll('.tile[data-project]').forEach((tile) => {
@@ -1744,19 +1775,23 @@ document.addEventListener('keydown', (e) => {
 function openFromHash(onArrival) {
   const fragment = location.hash.slice(1);
   const key = fragment.toLowerCase() === 'maggie' ? 'mach1' : fragment;
-  if (key && key !== 'commercial') closeVideo(); // a link to another part of the page stops the commercial
-  if (projects[key]) { openProject(key, document.querySelector('[data-project="' + key + '"]')); return; }
+  if (key !== 'commercial') hideVideo(); // a link to another part of the page stops the commercial
+  if (projects[key]) {
+    const link = document.activeElement?.closest('.faq a'); // a project opened from the FAQ goes back to its link
+    openProject(key, link || document.querySelector('[data-project="' + key + '"]'), true, onArrival);
+    return;
+  }
   const filterBtn = key && document.querySelector('.filt[data-f="' + key + '"]');
   if (filterBtn) {
     history.replaceState(null, '', location.pathname + location.search); // so the same link works again
-    closeProject();
+    hideProject();
     filterBtn.click();
     gridEl.scrollIntoView({ behavior: onArrival ? 'auto' : 'smooth' });
     return;
   }
-  if (key !== 'commercial') return;
+  if (key !== 'commercial') { hideProject(); return; } // Back to the page the project was opened over
   history.replaceState(null, '', location.pathname + location.search); // so the same link works again
-  closeProject();
+  hideProject();
   const tile = document.querySelector('.tile-video');
   if (onArrival) {
     // Browsers won't start a video with sound before the visitor has clicked, so show the tile instead.
@@ -1767,6 +1802,10 @@ function openFromHash(onArrival) {
   }
 }
 openFromHash(true);
+window.addEventListener('popstate', () => {
+  if (!history.state?.video) hideVideo();
+  if (pPanel.classList.contains('open')) panelSteps = history.state?.steps ?? panelSteps;
+});
 window.addEventListener('hashchange', () => openFromHash(false));
 </script>
 
