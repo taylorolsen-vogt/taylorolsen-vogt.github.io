@@ -290,14 +290,21 @@ nav {
   transition: opacity 0.25s;
 }
 
-.tile:hover .tile-overlay,
-.tile.has-img .tile-overlay { opacity: 1; }
+.tile:hover .tile-overlay { opacity: 1; }
 
 .tile-label {
   position: relative;
   z-index: 2;
   margin-top: auto;
   padding: 0.9rem 1rem;
+}
+
+/* On a picture, the shade sits behind the words and fades out just above them, so they read on
+   light pictures too and the rest of the picture keeps its own colours at any tile size. */
+.tile.has-img .tile-label,
+.tile-commercial .tile-label {
+  padding-top: 4.5rem;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.66) calc(100% - 4.5rem), rgba(0, 0, 0, 0.36) calc(100% - 2.6rem), rgba(0, 0, 0, 0.12) calc(100% - 1.2rem), rgba(0, 0, 0, 0) 100%);
 }
 
 .tile-kicker {
@@ -321,9 +328,9 @@ nav {
 
 .tile-name em { font-style: italic; color: var(--mid); }
 
-.tile.has-img .tile-kicker { color: rgba(255, 255, 255, 0.6); }
+.tile.has-img .tile-kicker { color: rgba(255, 255, 255, 0.9); }
 .tile.has-img .tile-name { color: var(--white); }
-.tile.has-img .tile-name em { color: rgba(255, 255, 255, 0.7); }
+.tile.has-img .tile-name em { color: rgba(255, 255, 255, 0.8); }
 
 .tile:hover {
   background: var(--ink);
@@ -417,8 +424,7 @@ nav {
   aspect-ratio: 1600 / 778;
   border: 1px solid var(--rule);
 }
-.grid.filter-marketing .tile-commercial .tile-label { padding: 1.15rem 1.2rem; }
-.grid.filter-marketing .tile-commercial .tile-kicker { color: rgba(255, 255, 255, 0.56); }
+.grid.filter-marketing .tile-commercial .tile-label { padding: 4.5rem 1.2rem 1.15rem; }
 .grid.filter-marketing .tile-commercial .tile-name { font-size: clamp(1.4rem, 2.2vw, 2rem); }
 
 @media (max-width: 900px) {
@@ -514,6 +520,7 @@ nav {
   background-image: url('assets/LIDI.jpg');
   background-color: #a9bde9;
 }
+.tile-lidi:not(:hover) .tile-kicker { color: var(--ink); }
 .tile-forge .tile-bg {
   background-image: url('assets/FORGE_example.webp');
   background-position: left center; /* keeps the FORGE name, the tools and the model in view */
@@ -523,8 +530,6 @@ nav {
   background-image: url('assets/montra-tile.webp'); /* from MONTRA's App Store page */
   background-color: #14100d;
 }
-.tile-montra .tile-overlay { background: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.6) 22%, rgba(0, 0, 0, 0) 50%); }
-.tile-montra .tile-kicker { color: rgba(255, 255, 255, 0.82); }
 .tile-xyzprint .tile-bg {
   background-image: url('assets/xyzprint-tile.webp'); /* the model alone; the panel shows the whole app */
   background-color: #eef0f4;
@@ -647,13 +652,7 @@ nav {
 .tile-video .tile-bg { display: none; }
 
 .tile-commercial .tile-bg { display: block; }
-/* Darken the bottom of the busy rooftop photo so the label reads */
-.tile-commercial .tile-overlay {
-  display: block;
-  opacity: 1;
-  background: linear-gradient(to bottom, transparent 35%, rgba(0, 0, 0, 0.72) 100%);
-}
-.tile-commercial .tile-kicker { color: rgba(255, 255, 255, 0.72); }
+.tile-commercial .tile-kicker { color: rgba(255, 255, 255, 0.9); }
 .tile-commercial .tile-name em { color: rgba(255, 255, 255, 0.78); }
 
 .play-icon {
