@@ -1195,7 +1195,7 @@ body.p-lock { overflow: hidden; }
     <div class="tile-bg"></div>
     <div class="tile-overlay"></div>
     <div class="tile-label">
-      <div class="tile-kicker">Software</div>
+      <div class="tile-kicker">Browser-based STL editor</div>
       <div class="tile-name">FORGE</div>
     </div>
   </div>
@@ -1517,14 +1517,14 @@ const projects = {
     links: [['Download for Mac', gideonMacUrl, true], ['Join the iPhone beta', gideonSiteUrl + '#beta'], ['Visit Gideon\u2019s site', gideonSiteUrl]],
   },
   forge: {
-    kicker: 'Software', title: 'FORGE', status: 'Prototype',
+    kicker: '3D printing · STL editor', title: 'FORGE', status: 'Prototype',
     img: 'assets/FORGE_example.webp', alt: 'The FORGE STL editor with a cube in its 3D view', dark: true,
-    text: ['FORGE is a 3D model editor for 3D printing that runs as a single web page, with an AI assistant built in. There is nothing to install.',
-           'Open an STL file and shape it by hand with push, pull and smooth brushes, setting each brush’s size, strength and falloff, with undo for every stroke. Move, rotate and scale it by exact numbers, check it in wireframe, and keep an eye on its size and vertex count as you work.',
-           'Or describe the change in plain words. The assistant reads the model’s current state and turns a request like “twice as tall, mirrored, sitting on the floor” into steps: scale, rotate, mirror, centre, set it down on the print bed, or change its colour and finish. It uses Claude, with your own key.',
-           'When it looks right, export a new STL, ready to print.'],
-    facts: [['Works with', 'STL files'], ['By hand', 'Push, pull and smooth brushes; move, rotate, scale'], ['In words', 'Claude turns a request into edits'], ['Runs in', 'Any browser, as one page']],
-    links: [['Open FORGE', 'https://taylorolsen-vogt.github.io/FORGE/forge_final.html', true]],
+    text: ['FORGE edits 3D models for printing in a browser. The manual tools work without an AI key.',
+           'To try it, download the sample cube below. In FORGE, choose Open STL and select the file. Press M for the ruler and click two adjacent corners. Each edge measures 20 mm.',
+           'Press Q to return to the orbit view. Rotate or resize the model, sculpt its surface with push, pull and smooth brushes, then export the edited STL.',
+           'With a Claude API key, the built-in assistant can also turn a request like “make it twice as tall” into an edit.'],
+    facts: [['Import and export', 'STL files'], ['Measurements', 'Point-to-point distance in millimetres'], ['Optional assistant', 'Claude, with a user-supplied API key']],
+    links: [['Open FORGE', 'https://taylorolsen-vogt.github.io/FORGE/forge_final.html', true], ['Download sample cube (.stl)', 'assets/cube-20mm.stl']],
   },
   xyzprint: {
     kicker: 'Software · Open source', title: 'xyzprint', status: 'Working',
@@ -1609,6 +1609,7 @@ function openProject(key, fromEl) {
     a.textContent = label; a.href = href;
     if (href === '#commercial') a.addEventListener('click', (e) => { e.preventDefault(); closeProject(); openVideo(); });
     else if (/^https?:/.test(href)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+    else if (href.endsWith('.stl')) a.download = '';
     links.appendChild(a);
   });
   pReturnFocus = fromEl || null;
