@@ -1057,11 +1057,11 @@ textarea { resize: vertical; min-height: 140px; font-weight: 300; }
 .p-media.icon { padding: 3rem 0; background: radial-gradient(90% 90% at 70% 0%, rgba(173,176,204,0.45), rgba(221,212,220,0.25) 50%, #f7f6f8 80%); }
 .p-media.icon img { width: 120px; height: 120px; border-radius: 27px; box-shadow: 0 14px 40px rgba(14,14,14,0.18); }
 .p-media.wash { min-height: 140px; background: radial-gradient(120% 120% at 100% 0%, rgba(173,176,204,0.4), rgba(221,212,220,0.22) 50%, #f7f6f8 85%); }
-.retainer-demo { width: 100%; padding: 3.2rem 1.4rem 1.5rem; text-align: center; font-size: .875rem; }
-.retainer-demo strong { display: block; font-size: 2.3rem; letter-spacing: -.04em; margin: .4rem 0; }
-.retainer-demo button { margin: 1rem .15rem 0; padding: .65rem 1rem; min-height: 44px; border: 1px solid var(--rule); border-radius: 2rem; background: white; color: var(--ink); font: inherit; cursor: pointer; }
-.retainer-demo button[aria-pressed="true"] { background: var(--ink); color: white; }
-.retainer-demo button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.quote-demo { width: 100%; padding: 3.2rem 1.4rem 1.5rem; text-align: center; font-size: .875rem; }
+.quote-demo strong { display: block; font-size: 2.3rem; letter-spacing: -.04em; margin: .4rem 0; }
+.quote-demo button { margin: 1rem .15rem 0; padding: .65rem 1rem; min-height: 44px; border: 1px solid var(--rule); border-radius: 2rem; background: white; color: var(--ink); font: inherit; cursor: pointer; }
+.quote-demo button[aria-pressed="true"] { background: var(--ink); color: white; }
+.quote-demo button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .p-body { padding: 1.6rem clamp(1.3rem, 4vw, 2.2rem) 2.4rem; }
 .p-kicker { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--mid); }
 .p-title { font-family: 'Cormorant', serif; font-weight: 300; font-size: clamp(2.2rem, 6vw, 3rem); line-height: 1; margin: 0.4rem 0 0.9rem; }
@@ -1563,7 +1563,7 @@ const projects = {
   redstone: {
     kicker: 'Venture', title: 'Redstone <em>Laboratories</em>', status: 'Company',
     text: ['Redstone Laboratories is the applied engineering lab Taylor runs. Most of the hardware and software on this page comes out of it.',
-           'Redstone uses two quote calculators to show clients how the length of a commercial or the number of advisory meetings changes the price.'],
+           'For a 30-second AI-generated commercial, developing a new concept adds three hours of work compared with starting from an existing demo. Redstone’s calculators also let clients compare longer commercials and advisory retainers.'],
     links: [['Explore quote calculators', '#quotes', true], ['See LIDI', '#lidi'], ['See the work', '#all']],
   },
   lidi: {
@@ -1579,26 +1579,23 @@ const pPanel = document.getElementById('pPanel');
 const pOverlay = document.getElementById('pOverlay');
 let pReturnFocus = null;
 
-function showRetainerExample(media) {
+function showQuoteExample(media, title, group, choices, describe) {
   const demo = document.createElement('div');
-  demo.className = 'retainer-demo';
+  demo.className = 'quote-demo';
   demo.innerHTML = `
-    <div>Advisory retainer · Example total</div>
+    <div>${title}</div>
     <output aria-live="polite" aria-atomic="true"></output>
-    <div role="group" aria-label="Retainer length">
-      <button type="button" value="1">1 month</button>
-      <button type="button" value="3">3 months</button>
+    <div role="group" aria-label="${group}">
+      ${choices.map(label => `<button type="button">${label}</button>`).join(' ')}
     </div>`;
   const buttons = demo.querySelectorAll('button');
   const output = demo.querySelector('output');
-  function selectTerm(selected) {
-    const months = Number(selected.value);
-    const total = (800 * months + 150).toLocaleString('en-US');
-    output.innerHTML = `<strong>$${total}</strong>$800 × ${selected.textContent} + $150 onboarding`;
+  function select(selected, index) {
+    output.innerHTML = describe(index, selected.textContent);
     buttons.forEach(button => button.setAttribute('aria-pressed', String(button === selected)));
   }
-  buttons.forEach(button => button.addEventListener('click', () => selectTerm(button)));
-  selectTerm(buttons[0]);
+  buttons.forEach((button, index) => button.addEventListener('click', () => select(button, index)));
+  select(buttons[0], 0);
   media.appendChild(demo);
 }
 
@@ -1610,7 +1607,16 @@ function openProject(key, fromEl) {
   media.className = 'p-media' + (p.dark ? ' dark' : '') + (p.icon ? ' icon' : '') + (!p.img && !p.icon ? ' wash' : '');
   media.innerHTML = '';
   if (key === 'quotes') {
-    showRetainerExample(media);
+    showQuoteExample(media, 'Advisory retainer · Example total', 'Retainer length',
+      ['1 month', '3 months'], (index, label) => {
+        const months = [1, 3][index];
+        const total = (800 * months + 150).toLocaleString('en-US');
+        return `<strong>$${total}</strong>$800 × ${label} + $150 onboarding`;
+      });
+  } else if (key === 'redstone') {
+    showQuoteExample(media, '30-second commercial · Estimated labor', 'Starting material',
+      ['Existing demo', 'New concept'], index =>
+        `<strong>${[7, 10][index]} hours</strong>Includes two rounds of revisions`);
   } else if (p.img || p.icon) {
     const im = document.createElement('img');
     im.src = p.img || p.icon; im.alt = p.alt || '';
