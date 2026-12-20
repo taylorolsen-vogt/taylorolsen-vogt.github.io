@@ -351,6 +351,7 @@ nav {
      Mach 1   2 x 3  (photo 3:4)      The Archive  2 x 1  (photo 16:9)
      FORGE    2 x 2  (photo 4:3)      Commercial   2 x 1  (photo 2:1)
      LIDI     1 x 1  (logo 1:1)      xyzprint     2 x 2  (picture 1:1)
+     MONTRA   1 x 2  (photo 1:2)
    Every layout below fills its rows edge to edge: 5 columns on laptops and wider,
    4 on tablets, 2 on phones. Tiles are placed by name, so nothing reflows into
    a gap and no row is left part-filled. */
@@ -365,17 +366,19 @@ nav {
   gap: var(--gap);
   background: var(--rule);
   grid-template-areas:
-    "arch  arch  mach mach resi"
-    "gid   gid   mach mach quote"
-    "forge forge mach mach lidi"
+    "arch  arch  mach mach mon"
+    "gid   gid   mach mach mon"
+    "quote quote mach mach resi"
+    "forge forge xyz  xyz  lidi"
     "forge forge xyz  xyz  red"
-    "ad    ad    xyz  xyz  pb";
+    "ad    ad    pb   pb   pb";
 }
 .tile-mach1      { grid-area: mach; }
 .tile-archive    { grid-area: arch; }
 .tile-forge      { grid-area: forge; }
 .tile-xyzprint   { grid-area: xyz; }
 .tile-resilife   { grid-area: resi; }
+.tile-montra     { grid-area: mon; }
 .tile-quote      { grid-area: quote; }
 .tile-gideon     { grid-area: gid; }
 .tile-redstone   { grid-area: red; }
@@ -391,9 +394,10 @@ nav {
 }
 .grid.filter-software {
   grid-template-areas:
-    "forge forge xyz  xyz   gid"
-    "forge forge xyz  xyz   resi"
-    "arch  arch  quote quote quote";
+    "forge forge xyz   xyz  mon"
+    "forge forge xyz   xyz  mon"
+    "arch  arch  gid   gid  gid"
+    "quote quote quote resi resi";
 }
 /* Ventures: the two companies side by side, the lab first */
 .grid.filter-venture {
@@ -422,11 +426,12 @@ nav {
     --cols: 4;
     grid-template-areas:
       "mach mach arch  arch"
-      "mach mach forge forge"
-      "mach mach forge forge"
-      "gid  resi  xyz   xyz"
-      "lidi quote xyz   xyz"
-      "red  pb    ad    ad";
+      "mach mach gid   gid"
+      "mach mach mon   resi"
+      "forge forge mon  lidi"
+      "forge forge xyz  xyz"
+      "quote red  xyz   xyz"
+      "pb   pb   ad    ad";
   }
   .grid.filter-hardware {
     grid-template-areas:
@@ -438,8 +443,8 @@ nav {
     grid-template-areas:
       "forge forge xyz   xyz"
       "forge forge xyz   xyz"
-      "arch  arch  gid   resi"
-      "quote quote quote quote";
+      "arch  arch  mon   gid"
+      "quote quote mon   resi";
   }
   .grid.filter-venture {
     grid-template-areas:
@@ -457,7 +462,8 @@ nav {
       "mach  mach"
       "mach  mach"
       "arch  arch"
-      "resi  gid"
+      "mon   gid"
+      "mon   resi"
       "forge forge"
       "forge forge"
       "lidi  quote"
@@ -480,7 +486,8 @@ nav {
       "arch  arch"
       "xyz   xyz"
       "xyz   xyz"
-      "gid   resi"
+      "mon   gid"
+      "mon   resi"
       "quote quote";
   }
   .grid.filter-venture {
@@ -512,6 +519,12 @@ nav {
   background-position: left center; /* keeps the FORGE name, the tools and the model in view */
   background-color: #0a0a0c;
 }
+.tile-montra .tile-bg {
+  background-image: url('assets/montra-tile.webp'); /* from MONTRA's App Store page */
+  background-color: #14100d;
+}
+.tile-montra .tile-overlay { background: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.6) 22%, rgba(0, 0, 0, 0) 50%); }
+.tile-montra .tile-kicker { color: rgba(255, 255, 255, 0.82); }
 .tile-xyzprint .tile-bg {
   background-image: url('assets/xyzprint-tile.webp'); /* the model alone; the panel shows the whole app */
   background-color: #eef0f4;
@@ -1214,6 +1227,15 @@ body.p-lock { overflow: hidden; }
     </div>
   </div>
 
+  <div class="tile tile-montra has-img" data-cat="software" data-project="montra">
+    <div class="tile-bg"></div>
+    <div class="tile-overlay"></div>
+    <div class="tile-label">
+      <div class="tile-kicker">Find &amp; book a trainer</div>
+      <div class="tile-name">MONTRA</div>
+    </div>
+  </div>
+
   <div class="tile tile-resilife" data-cat="software" data-project="resilife">
     <div class="tile-bg"></div>
     <div class="tile-art"><img class="tile-icon" src="assets/AppIcon_ResiLife.png" alt="" width="1024" height="1024" loading="lazy"></div>
@@ -1279,7 +1301,7 @@ body.p-lock { overflow: hidden; }
     </details>
     <details>
       <summary>Is Taylor available for hire?</summary>
-      <p>Taylor takes on client work through LIDI: websites, apps and AI systems. <a href="#resilife">ResiLife</a>, an iPhone app on the App Store, is one example. To ask about a project or a role, or for a CV, use <a href="#contact">the form below</a> or email <a href="mailto:taylor.olsen@outlook.com">taylor.olsen@outlook.com</a>.</p>
+      <p>Taylor takes on client work through LIDI: websites, apps and AI systems. <a href="#montra">MONTRA</a> and <a href="#resilife">ResiLife</a>, both on the App Store, are two examples. To ask about a project or a role, or for a CV, use <a href="#contact">the form below</a> or email <a href="mailto:taylor.olsen@outlook.com">taylor.olsen@outlook.com</a>.</p>
     </details>
     <details>
       <summary>Which projects can be tried right now?</summary>
@@ -1537,6 +1559,16 @@ const projects = {
     facts: [['Tested on', 'Apple silicon Mac and XYZprinting da Vinci mini w+'], ['STL preview', 'Requires PrusaSlicer'], ['Prints', 'Over USB, with pause, resume and cancel'], ['Built with', 'Python, Swift and Three.js'], ['Licence', 'MIT, free to use']],
     links: [['Mac setup on GitHub', xyzprintUrl + '#install', true], ['Download sample cube (.stl)', 'assets/cube-20mm.stl']],
   },
+  montra: {
+    kicker: 'App & website', title: 'MONTRA', status: 'Client work',
+    icon: 'assets/montra-icon.webp', alt: 'The MONTRA app icon',
+    text: ['MONTRA helps people find a personal trainer who comes to them. They can also book sessions at a gym or online.',
+           'A short quiz asks about a client\u2019s goal, then shows the coaches who can reach their address, best fits first. Clients book, pay and message their coach in the same app.',
+           'Coaches use it too. They can ask Maya, its built-in assistant, for ideas and get a draft plan for an upcoming session.',
+           'LIDI builds the software for Elite Home Fitness, the company behind MONTRA.'],
+    facts: [['Available on', 'iPhone (free, iOS 17 or newer) and the web'], ['Built by', 'LIDI, for Elite Home Fitness'], ['Coaches', 'Background-checked, with certifications verified'], ['Sessions', 'At home, at a gym or online']],
+    links: [['See it on the App Store', 'https://apps.apple.com/us/app/montrafit/id6776424748', true], ['Visit montrafit.com', 'https://montrafit.com'], ['See LIDI', '#lidi']],
+  },
   resilife: {
     kicker: 'App', title: 'ResiLife', status: 'Client work',
     img: 'assets/AppIcon_ResiLife.png', alt: 'The ResiLife app icon',
@@ -1569,8 +1601,8 @@ const projects = {
     kicker: 'Venture', title: 'LIDI', status: 'Company',
     img: 'assets/LIDI.jpg', alt: 'The LIDI Solutions logo',
     text: ['LIDI is a software and AI consultancy, building websites, apps and AI systems for clients.',
-           'One example is ResiLife, an app that lets residents book fitness classes in their apartment building and helps managers track attendance.'],
-    links: [['See ResiLife', '#resilife', true], ['Visit lidisolutions.ai', 'https://lidisolutions.ai'], ['See Redstone Laboratories', '#redstone']],
+           'Two examples are on the App Store. MONTRA matches people with personal trainers and handles the booking. ResiLife lets residents book fitness classes in their apartment building and helps managers track attendance.'],
+    links: [['See MONTRA', '#montra', true], ['See ResiLife', '#resilife'], ['Visit lidisolutions.ai', 'https://lidisolutions.ai'], ['See Redstone Laboratories', '#redstone']],
   },
 };
 

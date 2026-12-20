@@ -18,7 +18,7 @@ import { dirname, join } from 'node:path';
 import { stamp } from './stamp.mjs';
 
 const FINISHED = new Set([
-  'mach1', 'archive', 'gideon', 'forge', 'xyzprint', 'resilife', 'quotes', 'pb', 'redstone', 'lidi',
+  'mach1', 'archive', 'gideon', 'forge', 'xyzprint', 'montra', 'resilife', 'quotes', 'pb', 'redstone', 'lidi',
 ]);
 
 // Words that mark a project as not done yet. The page must never label a tile
