@@ -14,6 +14,7 @@ GitHub Pages publishes it on every push to main; a small Cloudflare Worker (`.gi
   - "Take the shell off" fetches `scan.splat` (about 10 MB, only when pressed): the 4 December 2026 Gaussian splat of the robot without its shell, made from 212 photos, trimmed of floor and haze, drawn with the GaussianSplats3D library.
   - After changing anything in `assets/mach-1/`, run `node .github/stamp.mjs`. It updates the `?v=` on each file's address, so returning visitors don't get an old copy their browser saved. `npm test` fails if it's needed.
   - If the 3D can't load, the page shows a photo and a link instead. A visitor's best time is kept only in their own browser.
+- `retainer-quote.html` – the retainer quote calculator, with the same prices as the original in the `retainer-quote-calculator-` repo, which has no phone layout. Change prices here; the totals quoted in the Quote Calculators panel must match.
 - `network.html` – only forwards old links to `mach-1.html`. It was the Network page until December 2026.
 - `gideon-confirmation.html` – the page people land on after confirming their email; on an iPhone, iPad or Mac it opens the Gideon app (`gideon1://`), and goes back to the portfolio if the app does not open.
 - `404.html` – what visitors see at an address that doesn't exist. It sends the old About and Contact addresses to the home page.
@@ -25,7 +26,7 @@ It is plain HTML, CSS and JavaScript with no build step. To preview, run `python
 
 Only finished projects go on the site. `node .github/check-site.mjs` fails if a tile, panel or link points at a project that isn't on the finished list in `.github/check-site.mjs`, if a tile is labelled as unfinished ("In design", "Early concept", "Coming soon" ...), or if `serious.html` has drifted from `index.html`. It runs on GitHub for every push and pull request. To have it stop a commit or push on this computer too, run `git config core.hooksPath .github/hooks` once. When a project is finished and Taylor wants it shown, add its key to that list in the same change that adds its tile.
 
-`npm test` runs that check and then `.github/check-back.mjs`, which presses Back, Forward and X on the landing page in a hidden, muted Chrome (about 20 seconds; it skips if Chrome isn't installed).
+`npm test` runs that check and then `.github/check-back.mjs`, which presses Back, Forward and X on the landing page, and tries the retainer calculator at phone size, in a hidden, muted Chrome (about 20 seconds; it skips if Chrome isn't installed).
 
 ## Known gaps
 - Power Beaming and Redstone have no picture yet.

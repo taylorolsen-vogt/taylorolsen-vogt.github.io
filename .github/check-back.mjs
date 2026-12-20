@@ -1,5 +1,6 @@
 // Checks Back, Forward and X on the landing page in a real browser: they open and close the
-// project panels and the commercial without leaving the site or undoing each other.
+// project panels and the commercial without leaving the site or undoing each other. Then checks
+// that the retainer calculator fits a phone and adds up.
 //
 // Run: node .github/check-back.mjs   (no install needed; uses the Chrome on this computer, hidden
 // and muted, and skips if there isn't one. Set CHROME to use another browser.)
@@ -143,6 +144,37 @@ try {
   await visit('FAQ, then a project', '#faq', [tile('forge'), closeProjectX('page'), back('elsewhere')]);
   await visit('Filter link with a project open', '', [tile('forge'),
     ['go to /#hardware', `location.hash = 'hardware'`, 'page'], tile('mach1'), closeProjectX('page'), back('forge'), back('page')]);
+
+  // The retainer calculator on a small phone: it fits the screen, its buttons suit a finger, and it adds up.
+  const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
+  ({ sessionId: session } = await send('Target.attachToTarget', { targetId, flatten: true }));
+  await send('Emulation.setDeviceMetricsOverride', { width: 320, height: 640, deviceScaleFactor: 2, mobile: true }, session);
+  await run(`location.href = '${site}/retainer-quote.html'`);
+  for (let i = 0; i < 300; i++) {
+    if (await run(`location.pathname === '/retainer-quote.html' && document.readyState === 'complete'`).catch(() => false)) break;
+    await pause(50);
+  }
+  const calculator = await run(`(() => {
+    const total = () => document.getElementById('total').textContent;
+    const found = {};
+    const start = total();
+    document.querySelector('[data-months="3"]').click();
+    const three = total();
+    ['async', 'summaries', 'report'].forEach((id) => document.getElementById(id).click());
+    found.totals = [start, three, total()].join(' ');
+    found.width = innerWidth + ' ' + document.documentElement.scrollWidth;
+    // Text can spill out of a button or the price bar without widening the page.
+    found.spills = [...document.querySelectorAll('.opt, .addon-row, .footer-bar')].filter((el) => el.scrollWidth > el.clientWidth + 1).length;
+    found.small = [...document.querySelectorAll('.opt, .toggle input')].filter((el) => el.offsetHeight < 44).length;
+    scrollTo({ top: document.body.scrollHeight, behavior: 'instant' });
+    const bar = document.querySelector('.footer-bar').getBoundingClientRect();
+    found.hidden = [...document.querySelectorAll('.addon-row')].at(-1).getBoundingClientRect().bottom > bar.top;
+    return JSON.stringify(found);
+  })()`);
+  checks++;
+  const wanted = JSON.stringify({ totals: '$950 $2,550 $3,800', width: '320 320', spills: 0, small: 0, hidden: false });
+  if (calculator !== wanted) problems.push(`Retainer calculator on a phone: got ${calculator}, not ${wanted}.`);
+  await send('Target.closeTarget', { targetId });
 } catch (err) {
   problems.push(`The check itself stopped: ${err.message}`);
 } finally {
@@ -155,8 +187,8 @@ try {
 }
 
 if (problems.length) {
-  console.error('Back and Forward are wrong on the landing page:\n');
+  console.error('Something on the site does not work as a visitor expects:\n');
   for (const p of problems) console.error('- ' + p);
   process.exit(1);
 }
-console.log(`OK: Back, Forward and X do what a visitor expects (${checks} checks).`);
+console.log(`OK: Back, Forward and X do what a visitor expects, and the retainer calculator works on a phone (${checks} checks).`);
