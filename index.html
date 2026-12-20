@@ -1555,9 +1555,10 @@ const projects = {
     text: ['When XYZprinting’s downloads disappeared, Taylor built xyzprint to keep a da Vinci mini w+ printing from a Mac.',
            'The printer only accepts encrypted files in its own format. xyzprint turns a 3D model into that format and sends it to the printer over USB.',
            'To preview a print on a Mac, download the 20 mm sample cube below and drag the file into xyzprint. Check that it fits on the virtual print bed, then select Slice. In Preview, step through the layers to see where the nozzle will travel and check the estimated print time and filament use.',
+           'On its original firmware, the printer refuses to start once the chip in its filament cartridge counts down to zero, whatever filament is loaded. XYZprinting later released firmware without that check. xyzprint can install it from a Mac. It did so on Taylor’s printer on December 12, 2026, and the test print that followed ran to the end.',
            'If a print stops, xyzprint reports what happened, estimates the last layer reached and can resume from there.'],
     facts: [['Tested on', 'Apple silicon Mac and XYZprinting da Vinci mini w+'], ['STL preview', 'Requires PrusaSlicer'], ['Prints', 'Over USB, with pause, resume and cancel'], ['Built with', 'Python, Swift and Three.js'], ['Licence', 'MIT, free to use']],
-    links: [['Mac setup on GitHub', xyzprintUrl + '#install', true], ['Download sample cube (.stl)', 'assets/cube-20mm.stl']],
+    links: [['Mac setup on GitHub', xyzprintUrl + '#install', true], ['Download sample cube (.stl)', 'assets/cube-20mm.stl'], ['Read the firmware notes', xyzprintUrl + '/blob/main/docs/hardware-notes.md#open-filament-firmware-no-more-chip-counter']],
   },
   montra: {
     kicker: 'App & website', title: 'MONTRA', status: 'Client work',
