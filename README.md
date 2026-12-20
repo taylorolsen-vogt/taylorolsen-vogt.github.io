@@ -16,6 +16,7 @@ GitHub Pages publishes it on every push to main; a small Cloudflare Worker (`.gi
   - If the 3D can't load, the page shows a photo and a link instead. A visitor's best time is kept only in their own browser.
 - `network.html` – only forwards old links to `mach-1.html`. It was the Network page until December 2026.
 - `gideon-confirmation.html` – the page people land on after confirming their email; on an iPhone, iPad or Mac it opens the Gideon app (`gideon1://`), and goes back to the portfolio if the app does not open.
+- `404.html` – what visitors see at an address that doesn't exist. It sends the old About and Contact addresses to the home page.
 - `assets/` – images, icons and the commercial video. `og-image.jpg` is the link-preview picture.
 - `sitemap.xml`, `robots.txt` – search-engine files.
 
