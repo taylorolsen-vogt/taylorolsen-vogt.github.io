@@ -64,13 +64,15 @@ async function run(expression) {
   return result.value;
 }
 // What a visitor sees: 'elsewhere', 'page', a project's title, and '+ commercial' when it's playing on top.
+// Says so too if a long panel has squashed its round X button.
 const LOOK = `(() => {
   if (location.pathname === '/elsewhere') return 'elsewhere';
   if (document.readyState !== 'complete' || typeof projects === 'undefined') return 'loading';
   const open = pPanel.classList.contains('open');
   const title = open ? Object.keys(projects).find((k) => projects[k].title === document.getElementById('pTitle').innerHTML
     || projects[k].kicker === document.getElementById('pKicker').textContent && '#' + k === location.hash) : 'page';
-  return title + (videoOverlay.classList.contains('open') ? ' + commercial' : '');
+  const squashed = open && pClose.offsetWidth !== pClose.offsetHeight ? ' with a squashed X' : '';
+  return title + squashed + (videoOverlay.classList.contains('open') ? ' + commercial' : '');
 })()`;
 
 const problems = [];
