@@ -1532,10 +1532,10 @@ const projects = {
     img: 'assets/xyzprint.webp', alt: 'The xyzprint app showing the sliced layers of a sample vase on the printer\u2019s plate',
     text: ['When XYZprinting’s downloads disappeared, Taylor built xyzprint to keep a da Vinci mini w+ printing from a Mac.',
            'The printer only accepts encrypted files in its own format. xyzprint turns a 3D model into that format and sends it to the printer over USB.',
-           'A preview shows the model at actual size on the print bed. After rotating or resizing it to fit, users can inspect each layer and check the estimated print time and filament use. PrusaSlicer handles the slicing.',
+           'To preview a print on a Mac, download the 20 mm sample cube below and drag the file into xyzprint. Check that it fits on the virtual print bed, then select Slice. In Preview, step through the layers to see where the nozzle will travel and check the estimated print time and filament use.',
            'If a print stops, xyzprint reports what happened, estimates the last layer reached and can resume from there.'],
-    facts: [['Runs on', 'Mac'], ['Tested on', 'XYZprinting da Vinci mini w+'], ['Prints', 'Over USB, with pause, resume and cancel'], ['Built with', 'Python, Swift and Three.js'], ['Licence', 'MIT, free to use']],
-    links: [['See it on GitHub', xyzprintUrl, true]],
+    facts: [['Tested on', 'Apple silicon Mac and XYZprinting da Vinci mini w+'], ['STL preview', 'Requires PrusaSlicer'], ['Prints', 'Over USB, with pause, resume and cancel'], ['Built with', 'Python, Swift and Three.js'], ['Licence', 'MIT, free to use']],
+    links: [['Mac setup on GitHub', xyzprintUrl + '#install', true], ['Download sample cube (.stl)', 'assets/cube-20mm.stl']],
   },
   resilife: {
     kicker: 'App', title: 'ResiLife', status: 'Client work',
