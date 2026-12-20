@@ -1203,7 +1203,7 @@ body.p-lock { overflow: hidden; }
     <div class="gideon-dot"></div>
     <div class="tile-art"><img class="tile-icon" src="assets/gideon-icon-dark.webp" alt="" width="256" height="256" loading="lazy"></div>
     <div class="tile-label">
-      <div class="tile-kicker">Free Mac download · iPhone beta</div>
+      <div class="tile-kicker">AI agent · Mac &amp; iPhone beta</div>
       <div class="tile-name">Gideon</div>
     </div>
   </div>
@@ -1305,7 +1305,7 @@ body.p-lock { overflow: hidden; }
     <details>
       <summary>Which projects can be tried right now?</summary>
       <p><a href="mach-1.html">Drive Mach 1</a>, look around <a href="#archive">The Archive</a>, shape a 3D model in <a href="#forge">FORGE</a>, or price a project with the <a href="#quotes">Quote Calculators</a>. They all run in a browser.</p>
-      <p>On macOS 14 or newer, visitors can also <a href="https://gideonone.ai/mac.html" target="_blank" rel="noopener noreferrer">download Gideon for free</a>. The <a href="https://gideonone.ai/#beta" target="_blank" rel="noopener noreferrer">iPhone beta</a> is open by request.</p>
+      <p>Gideon is in beta for Mac and iPhone. Visitors can <a href="https://gideonone.ai/#beta" target="_blank" rel="noopener noreferrer">ask to join</a>, and an invite comes by email when there’s a spot.</p>
     </details>
     <details>
       <summary>Does Mach 1 really work by itself?</summary>
@@ -1317,7 +1317,7 @@ body.p-lock { overflow: hidden; }
     </details>
     <details>
       <summary>What is Gideon, and when does it launch?</summary>
-      <p><a href="#gideon">Gideon</a> is an AI agent and task manager for iPhone and Mac, built by Taylor. You plan a project with it, and it does the work step by step and brings it back for you to review. The <a href="https://gideonone.ai/mac.html" target="_blank" rel="noopener noreferrer">Mac app</a> is free to download now, for macOS 14 or newer. The iPhone app is in beta, and you can <a href="https://gideonone.ai/#beta" target="_blank" rel="noopener noreferrer">ask to join</a>. The full launch is February 1, 2027, as free early access.</p>
+      <p><a href="#gideon">Gideon</a> is an AI agent and task manager for iPhone and Mac, built by Taylor. You plan a project with it, and it does the work step by step and brings it back for you to review. Both apps are in beta, and you can <a href="https://gideonone.ai/#beta" target="_blank" rel="noopener noreferrer">ask to join</a>. The Mac app needs macOS 14 or newer. The full launch is February 1, 2027, as free early access.</p>
     </details>
     <details>
       <summary>Which AI does Gideon use?</summary>
@@ -1414,7 +1414,6 @@ document.querySelectorAll('.filt').forEach((b) => {
 });
 
 const gideonSiteUrl = 'https://gideonone.ai/';
-const gideonMacUrl = gideonSiteUrl + 'mac.html';
 const xyzprintUrl = 'https://github.com/taylorolsen-vogt/xyzprint';
 
 const videoOverlay = document.getElementById('videoOverlay');
@@ -1563,8 +1562,8 @@ const projects = {
            'This portfolio is one of those projects. The FORGE tile, for example, includes a sample cube and a short exercise that shows visitors how to measure a 20 mm edge. Gideon prepares changes like this in a separate copy of the site. Taylor reviews each change before it goes live.',
            'Gideon uses a second model to check the work when one is available on the Mac. It sends problems back for another pass and returns the finished change with screenshots. When a decision needs Taylor, Gideon presents the options side by side, with previews when available.',
            'On the Mac, different AI models can pick up the same project. They share a memory of decisions, preferences and people. Users can see what Gideon remembers and ask it to forget individual details. On iPhone, Local mode keeps a chat on the phone and works offline.'],
-    facts: [['Platforms', 'iPhone and Mac'], ['Role', 'Agent and task manager'], ['Get it', 'Mac: free download for macOS 14 or newer. iPhone: join the beta'], ['Full launch', 'February 1, 2027, free early access'], ['Works with', 'Claude Code, Codex, OpenCode, Gemini or a model on the Mac'], ['Connects', 'Google Calendar and Drive, GitHub, Slack'], ['Offline', 'On-device chat on iPhone'], ['Memory', 'One memory shared by every model it uses'], ['Latest', 'A second check on finished work, Dec 2026']],
-    links: [['Download for Mac', gideonMacUrl, true], ['Join the iPhone beta', gideonSiteUrl + '#beta'], ['Try the FORGE ruler exercise', '#forge'], ['Visit Gideon\u2019s site', gideonSiteUrl]],
+    facts: [['Platforms', 'iPhone and Mac'], ['Role', 'Agent and task manager'], ['Get it', 'Free beta by invite, for iPhone and for Mac (macOS 14 or newer)'], ['Full launch', 'February 1, 2027, free early access'], ['Works with', 'Claude Code, Codex, OpenCode, Gemini or a model on the Mac'], ['Connects', 'Google Calendar and Drive, GitHub, Slack'], ['Offline', 'On-device chat on iPhone'], ['Memory', 'One memory shared by every model it uses'], ['Latest', 'A second check on finished work, Dec 2026']],
+    links: [['Join the beta', gideonSiteUrl + '#beta', true], ['Try the FORGE ruler exercise', '#forge'], ['Visit Gideon\u2019s site', gideonSiteUrl]],
   },
   forge: {
     kicker: '3D printing · STL editor', title: 'FORGE', status: 'Prototype',
