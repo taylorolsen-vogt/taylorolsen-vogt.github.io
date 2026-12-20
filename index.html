@@ -1424,25 +1424,34 @@ const videoClose = document.getElementById('videoClose');
 const videoFallback = document.getElementById('videoFallback');
 
 // Opening a project or the commercial adds a step to the browser's history, so Back (or a swipe
-// back on a phone) closes it instead of leaving the site. panelSteps is how many steps the open
-// panel is from the page it was opened over; 0 means the visitor arrived straight on it.
+// back on a phone) closes it instead of leaving the site, and Forward opens it again. panelSteps is
+// how many steps the current spot in the history is from the page everything was opened over, or
+// from the project a visitor arrived straight on. Each step remembers its own count in history.state.
 let panelSteps = 0;
+let closingProject = false; // X was pressed and the browser is on its way back to that first step
 
 let videoReturnFocus = null;
 function openVideo() {
   if (!videoOverlay.classList.contains('open')) {
-    videoReturnFocus = document.activeElement;
-    if (panelSteps) panelSteps += 1;
+    panelSteps += 1;
     history.pushState({ video: true, steps: panelSteps }, '');
   }
+  showVideo();
+}
+
+// Shows the commercial without adding a step: openVideo does that, and Back and Forward land on one.
+function showVideo(play = true) {
+  if (!videoOverlay.classList.contains('open')) videoReturnFocus = document.activeElement;
   videoOverlay.classList.add('open');
   videoClose.focus();
   pPanel.inert = true;
   videoFallback.style.display = 'none';
   videoPlayer.style.display = 'block';
-  const playPromise = videoPlayer.play();
+  const playPromise = play && videoPlayer.play();
   if (playPromise) {
-    playPromise.catch(() => {
+    playPromise.catch((err) => {
+      // Closed before it started, or the browser wants a press of play first: the player still works.
+      if (err.name === 'AbortError' || err.name === 'NotAllowedError') return;
       videoPlayer.style.display = 'none';
       videoFallback.style.display = 'block';
     });
@@ -1455,7 +1464,11 @@ function hideVideo() {
   pPanel.inert = false;
   videoPlayer.pause();
   videoPlayer.currentTime = 0;
-  if (videoReturnFocus && videoReturnFocus.isConnected && videoReturnFocus !== document.body) videoReturnFocus.focus({ preventScroll: true });
+  // Back to the link or tile that opened it, unless that's no longer the part of the page showing.
+  const panelOpen = pPanel.classList.contains('open');
+  const usable = videoReturnFocus?.isConnected && videoReturnFocus !== document.body && pPanel.contains(videoReturnFocus) === panelOpen;
+  const target = usable ? videoReturnFocus : panelOpen ? document.getElementById('pClose') : document.querySelector('.tile-video');
+  target.focus({ preventScroll: true });
   videoReturnFocus = null;
 }
 
@@ -1649,7 +1662,6 @@ function showQuoteExample(media, title, group, choices, describe) {
 function openProject(key, fromEl, fromAddress = false, onArrival = false) {
   const p = projects[key];
   if (!p) return;
-  hideVideo(); // a /#project link followed while the commercial plays would open the panel under it, sound still on
   const media = document.getElementById('pMedia');
   media.className = 'p-media' + (p.dark ? ' dark' : '') + (p.icon ? ' icon' : '') + (!p.img && !p.icon ? ' wash' : '');
   media.innerHTML = '';
@@ -1696,12 +1708,10 @@ function openProject(key, fromEl, fromAddress = false, onArrival = false) {
     links.appendChild(a);
   });
   // Keep the original tile when a panel links to a project outside the current filter.
-  const wasOpen = pPanel.classList.contains('open');
-  if (!wasOpen) pReturnFocus = fromEl;
+  if (!pPanel.classList.contains('open')) pReturnFocus = fromEl;
   if (fromAddress) {
-    const arrived = onArrival || (wasOpen && !panelSteps);
-    panelSteps = history.state?.steps ?? (arrived ? 0 : panelSteps + 1);
-    history.replaceState({ steps: panelSteps }, '', '#' + key);
+    panelSteps = history.state?.steps ?? (onArrival ? 0 : panelSteps + 1);
+    history.replaceState({ ...history.state, steps: panelSteps }, '', '#' + key);
   } else {
     panelSteps = 1;
     history.pushState({ steps: panelSteps }, '', '#' + key);
@@ -1713,22 +1723,21 @@ function openProject(key, fromEl, fromAddress = false, onArrival = false) {
   document.getElementById('pClose').focus({ preventScroll: true });
 }
 
-function hideProject() {
+function hideProject(scrollToTile = false) {
   if (!pPanel.classList.contains('open')) return;
   pPanel.classList.remove('open'); pOverlay.classList.remove('open');
   pPanel.setAttribute('aria-hidden', 'true');
   document.body.classList.remove('p-lock');
   const target = pReturnFocus?.getClientRects().length ? pReturnFocus : document.querySelector('.filt.active');
-  target?.focus({ preventScroll: panelSteps > 0 }); // the page is still where the visitor left it
+  if (!videoOverlay.classList.contains('open')) target?.focus({ preventScroll: !scrollToTile });
   pReturnFocus = null;
-  panelSteps = 0;
 }
 
 function closeProject() {
   if (!pPanel.classList.contains('open')) return;
-  const steps = panelSteps;
-  hideProject();
-  if (steps) history.go(-steps);
+  hideProject(!panelSteps); // otherwise the page is still where the visitor left it
+  closingProject = panelSteps > 0;
+  if (closingProject) history.go(-panelSteps);
   else history.replaceState(null, '', location.pathname + location.search);
 }
 
@@ -1772,10 +1781,14 @@ document.addEventListener('keydown', (e) => {
 // venture) shows the tiles with that filter on, and /#commercial goes to the commercial.
 // This works on arrival and when the address changes while the page is already
 // open (for example a link pasted into a tab that is showing the site).
-function openFromHash(onArrival) {
+function hashKey() {
   const fragment = location.hash.slice(1);
-  const key = fragment.toLowerCase() === 'maggie' ? 'mach1' : fragment;
-  if (key !== 'commercial') hideVideo(); // a link to another part of the page stops the commercial
+  return fragment.toLowerCase() === 'maggie' ? 'mach1' : fragment;
+}
+function openFromHash(onArrival) {
+  const key = hashKey();
+  // A link to another part of the page stops the commercial; Back or Forward onto the commercial doesn't.
+  if (key !== 'commercial' && !history.state?.video) hideVideo();
   if (projects[key]) {
     const link = document.activeElement?.closest('.faq a'); // a project opened from the FAQ goes back to its link
     openProject(key, link || document.querySelector('[data-project="' + key + '"]'), true, onArrival);
@@ -1784,6 +1797,7 @@ function openFromHash(onArrival) {
   const filterBtn = key && document.querySelector('.filt[data-f="' + key + '"]');
   if (filterBtn) {
     history.replaceState(null, '', location.pathname + location.search); // so the same link works again
+    panelSteps = 0;
     hideProject();
     filterBtn.click();
     gridEl.scrollIntoView({ behavior: onArrival ? 'auto' : 'smooth' });
@@ -1791,6 +1805,7 @@ function openFromHash(onArrival) {
   }
   if (key !== 'commercial') { hideProject(); return; } // Back to the page the project was opened over
   history.replaceState(null, '', location.pathname + location.search); // so the same link works again
+  panelSteps = 0;
   hideProject();
   const tile = document.querySelector('.tile-video');
   if (onArrival) {
@@ -1802,9 +1817,21 @@ function openFromHash(onArrival) {
   }
 }
 openFromHash(true);
+if (history.state?.video) showVideo(false); // the page was reloaded with the commercial open; play is up to the visitor
 window.addEventListener('popstate', () => {
-  if (!history.state?.video) hideVideo();
-  if (pPanel.classList.contains('open')) panelSteps = history.state?.steps ?? panelSteps;
+  const onProject = Boolean(projects[hashKey()]);
+  if (closingProject && onProject) {
+    // The visitor arrived straight on a project, followed a link to another and closed that one.
+    // This first step becomes the plain page, so Back doesn't open the first project again.
+    history.replaceState(null, '', location.pathname + location.search);
+    panelSteps = 0;
+    document.activeElement.scrollIntoView({ block: 'nearest' });
+  } else if (history.state || !onProject) {
+    panelSteps = history.state?.steps ?? 0;
+  } // otherwise a link to a project was just followed, and openProject counts the step
+  closingProject = false;
+  if (history.state?.video) showVideo();
+  else hideVideo();
 });
 window.addEventListener('hashchange', () => openFromHash(false));
 </script>

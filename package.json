@@ -1,8 +1,8 @@
 {
   "name": "portfolio",
   "private": true,
-  "description": "Taylor's portfolio site. Plain HTML; no build step. `npm test` checks that only finished projects are on it.",
+  "description": "Taylor's portfolio site. Plain HTML; no build step. `npm test` checks that only finished projects are on it and that Back, Forward and X work.",
   "scripts": {
-    "test": "node .github/check-site.mjs"
+    "test": "node .github/check-site.mjs && node .github/check-back.mjs"
   }
 }
