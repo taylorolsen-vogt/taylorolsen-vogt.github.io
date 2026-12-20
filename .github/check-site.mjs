@@ -115,6 +115,13 @@ for (const file of ['index.html', 'mach-1.html']) {
     `links to gideon-confirmation.html, which tells visitors their sign-up is confirmed.`));
 }
 
+// The retainer calculator displays monthly hours and a full-term price.
+const retainer = index.match(/For an advisory retainer[^']*/)?.[0] ?? '';
+const totals = [1, 3].map(months => '$' + (800 * months + 150).toLocaleString('en-US'));
+if (!totals.every(price => retainer.includes(price)) || /24 (?:meeting )?hours/i.test(retainer)) {
+  problems.push(`index.html: show the retainer totals of ${totals.join(' and ')} instead of cumulative hours.`);
+}
+
 // The project panels: const projects = { key: { ... }, ... };
 {
   const start = index.indexOf('const projects = {');
