@@ -1089,7 +1089,8 @@ textarea { resize: vertical; min-height: 140px; font-weight: 300; }
 .p-facts div { display: flex; gap: 1rem; padding: 0.7rem 0; border-bottom: 1px solid var(--rule); font-size: 13px; }
 .p-facts dt { flex: 0 0 7.5rem; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--mid); padding-top: 2px; }
 .p-facts dd { flex: 1; }
-.p-links { margin-top: 1.6rem; display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.p-links:empty, .p-text:empty { display: none; }
+.p-links { margin-top: 1.2rem; display: flex; flex-wrap: wrap; gap: 0.6rem; }
 .p-link {
   font-family: 'DM Sans', sans-serif; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
   padding: 11px 18px; text-decoration: none; cursor: pointer;
@@ -1381,9 +1382,10 @@ body.p-lock { overflow: hidden; }
     <div class="p-kicker" id="pKicker"></div>
     <h2 class="p-title" id="pTitle"></h2>
     <span class="p-status" id="pStatus"></span>
+    <p class="p-text" id="pIntro"></p>
+    <div class="p-links" id="pLinks"></div>
     <div class="p-text" id="pText"></div>
     <dl class="p-facts" id="pFacts"></dl>
-    <div class="p-links" id="pLinks"></div>
   </div>
 </aside>
 
@@ -1571,7 +1573,7 @@ const projects = {
     kicker: '3D printing · STL editor', title: 'FORGE', status: 'Prototype',
     img: 'assets/FORGE_example.webp', alt: 'The FORGE STL editor with a cube in its 3D view', dark: true,
     text: ['FORGE edits 3D models for printing, in the browser on a computer. Its tools need a mouse or trackpad and a full-size window, so it isn’t suited to phones. The manual tools work without an AI key.',
-           'To try it, download the sample cube below. In FORGE, choose Open STL and select the file. Press M for the ruler and click two adjacent corners. Each edge measures 20 mm.',
+           'To try it, download the sample cube. In FORGE, choose Open STL and select the file. Press M for the ruler and click two adjacent corners. Each edge measures 20 mm.',
            'Press Q to return to the orbit view. Rotate or resize the model, sculpt its surface with push, pull and smooth brushes, then export the edited STL.',
            'With a Claude API key, the built-in assistant can also turn a request like “make it twice as tall” into an edit.'],
     facts: [['Runs on', 'A computer with a mouse or trackpad'], ['Import and export', 'STL files'], ['Measurements', 'Point-to-point distance in millimetres'], ['Optional assistant', 'Claude, with a user-supplied API key']],
@@ -1582,7 +1584,7 @@ const projects = {
     img: 'assets/xyzprint.webp', alt: 'The xyzprint app showing the sliced layers of a sample vase on the printer\u2019s plate',
     text: ['When XYZprinting’s downloads disappeared, Taylor built xyzprint to keep a da Vinci mini w+ printing from a Mac.',
            'The printer only accepts encrypted files in its own format. xyzprint turns a 3D model into that format and sends it to the printer over USB.',
-           'To preview a print on a Mac, download the 20 mm sample cube below and drag the file into xyzprint. Check that it fits on the virtual print bed, then select Slice. In Preview, step through the layers to see where the nozzle will travel and check the estimated print time and filament use.',
+           'To preview a print on a Mac, download the 20 mm sample cube and drag the file into xyzprint. Check that it fits on the virtual print bed, then select Slice. In Preview, step through the layers to see where the nozzle will travel and check the estimated print time and filament use.',
            'On its original firmware, the printer refuses to start once the chip in its filament cartridge counts down to zero, whatever filament is loaded. XYZprinting later released firmware without that check. xyzprint can install it from a Mac. It did so on Taylor’s printer on December 12, 2026, and the test print that followed ran to the end.',
            'If a print stops, xyzprint reports what happened, estimates the last layer reached and can resume from there.'],
     facts: [['Tested on', 'Apple silicon Mac and XYZprinting da Vinci mini w+'], ['STL preview', 'Requires PrusaSlicer'], ['Prints', 'Over USB, with pause, resume and cancel'], ['Built with', 'Python, Swift and Three.js'], ['Licence', 'MIT, free to use']],
@@ -1685,9 +1687,11 @@ function openProject(key, fromEl, fromAddress = false, onArrival = false) {
   document.getElementById('pKicker').textContent = p.kicker;
   document.getElementById('pTitle').innerHTML = p.title;
   document.getElementById('pStatus').textContent = p.status;
+  const [intro, ...details] = p.text;
+  document.getElementById('pIntro').textContent = intro;
   const text = document.getElementById('pText');
   text.innerHTML = '';
-  p.text.forEach((t) => { const el = document.createElement('p'); el.textContent = t; text.appendChild(el); });
+  details.forEach((t) => { const el = document.createElement('p'); el.textContent = t; text.appendChild(el); });
   const facts = document.getElementById('pFacts');
   facts.innerHTML = '';
   (p.facts || []).forEach(([k, v]) => {
