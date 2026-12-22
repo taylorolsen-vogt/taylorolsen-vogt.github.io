@@ -1306,7 +1306,7 @@ body.p-lock { overflow: hidden; }
     <details>
       <summary>Which projects can be tried right now?</summary>
       <p><a href="mach-1.html">Drive Mach 1</a>, look around <a href="#archive">The Archive</a>, shape a 3D model in <a href="#forge">FORGE</a>, or price a project with the <a href="#quotes">Quote Calculators</a>. They all run in a browser. FORGE needs a computer with a mouse or trackpad; the others work on a phone too.</p>
-      <p>Gideon is in beta for Mac and iPhone. Visitors can <a href="https://gideonone.ai/#beta" target="_blank" rel="noopener noreferrer">ask to join</a>, and an invite comes by email when there’s a spot.</p>
+      <p>Gideon is in beta and free. Anyone with a Mac on macOS 14 or newer can <a href="https://gideonone.ai/mac.html" target="_blank" rel="noopener noreferrer">download it</a>. For iPhone, visitors can <a href="https://gideonone.ai/#beta" target="_blank" rel="noopener noreferrer">ask to join</a>, and an invite comes by email when there’s a spot.</p>
     </details>
     <details>
       <summary>Does Mach 1 really work by itself?</summary>
@@ -1318,7 +1318,7 @@ body.p-lock { overflow: hidden; }
     </details>
     <details>
       <summary>What is Gideon, and when does it launch?</summary>
-      <p><a href="#gideon">Gideon</a> is an AI agent and task manager for iPhone and Mac, built by Taylor. You plan a project with it, and it does the work step by step and brings it back for you to review. Both apps are in beta, and you can <a href="https://gideonone.ai/#beta" target="_blank" rel="noopener noreferrer">ask to join</a>. The Mac app needs macOS 14 or newer. The full launch is February 1, 2027, as free early access.</p>
+      <p><a href="#gideon">Gideon</a> is an AI agent and task manager for iPhone and Mac, built by Taylor. You plan a project with it, and it does the work step by step and brings it back for you to review. Both apps are in beta. The Mac app is a <a href="https://gideonone.ai/mac.html" target="_blank" rel="noopener noreferrer">free download</a> for macOS 14 or newer, and the iPhone app is by invite: <a href="https://gideonone.ai/#beta" target="_blank" rel="noopener noreferrer">ask to join</a>. The full launch is February 1, 2027, as free early access.</p>
     </details>
     <details>
       <summary>Which AI does Gideon use?</summary>
@@ -1568,8 +1568,8 @@ const projects = {
            'For iPhone projects, Gideon builds the app on the Mac, opens it in an iPhone simulator, takes screenshots and runs the tests. If a test fails, Gideon sends the failure back to the model so it can try again.',
            'When a second model is available on the Mac, it also reviews the work. Taylor can see the change alongside screenshots of the app. If Taylor needs to make a decision, Gideon shows the options side by side, with previews when available.',
            'On the Mac, different AI models can pick up the same project. They share a memory of decisions, preferences and people. Users can see what Gideon remembers and ask it to forget individual details. On iPhone, Local mode keeps a chat on the phone and works offline.'],
-    facts: [['Platforms', 'iPhone and Mac'], ['Role', 'Agent and task manager'], ['Get it', 'Free beta by invite, for iPhone and for Mac (macOS 14 or newer)'], ['Full launch', 'February 1, 2027, free early access'], ['Works with', 'Claude Code, Codex, OpenCode, Gemini or a model on the Mac'], ['Connects', 'Google Calendar and Drive, GitHub, Slack'], ['Offline', 'On-device chat on iPhone'], ['Memory', 'One memory shared by every model it uses'], ['iPhone checks', 'Builds the app, takes simulator screenshots and runs tests'], ['Review', 'A second model checks the work when available on the Mac']],
-    links: [['Join the beta', gideonSiteUrl + '#beta', true], ['Visit Gideon\u2019s site', gideonSiteUrl]],
+    facts: [['Platforms', 'iPhone and Mac'], ['Role', 'Agent and task manager'], ['Get it', 'Free beta: download for Mac (macOS 14 or newer), by invite for iPhone'], ['Full launch', 'February 1, 2027, free early access'], ['Works with', 'Claude Code, Codex, OpenCode, Gemini or a model on the Mac'], ['Connects', 'Google Calendar and Drive, GitHub, Slack'], ['Offline', 'On-device chat on iPhone'], ['Memory', 'One memory shared by every model it uses'], ['iPhone checks', 'Builds the app, takes simulator screenshots and runs tests'], ['Review', 'A second model checks the work when available on the Mac']],
+    links: [['Download for Mac', gideonSiteUrl + 'mac.html', true], ['Join the iPhone beta', gideonSiteUrl + '#beta'], ['Visit Gideon\u2019s site', gideonSiteUrl]],
   },
   forge: {
     kicker: '3D printing · STL editor', title: 'FORGE', status: 'Prototype',
