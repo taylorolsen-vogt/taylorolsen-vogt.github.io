@@ -427,16 +427,13 @@
   </div>
 </div>
 
+<script src="assets/retainer.js"></script>
 <script>
   const state = {
     months: 1,
     meetings: 2,
     calls: 1,
   };
-
-  const RATE = 100;
-  const ONBOARDING_RATE = 150;
-  const WEEKS_PER_MONTH = 4;
 
   document.querySelectorAll('.opt').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -460,16 +457,12 @@
 
   function calc() {
     const { months, meetings, calls } = state;
-
-    const hoursPerMonth = meetings * WEEKS_PER_MONTH;
-    const meetingCostPerMonth = hoursPerMonth * RATE;
-    const onboardingCost = calls * ONBOARDING_RATE;
+    const { hoursPerMonth, meetingCostPerMonth, onboardingCost, total: baseTotal } = retainerBase(state);
     const asyncCost = document.getElementById('async').checked ? 200 * months : 0;
     const summaryCost = document.getElementById('summaries').checked ? 100 * months : 0;
     const reportCost = document.getElementById('report').checked ? 350 : 0;
 
-    const baseMonthly = meetingCostPerMonth * months;
-    const total = baseMonthly + onboardingCost + asyncCost + summaryCost + reportCost;
+    const total = baseTotal + asyncCost + summaryCost + reportCost;
 
     // Breakdown
     let lines = [];

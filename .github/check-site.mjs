@@ -15,6 +15,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { runInNewContext } from 'node:vm';
 import { stamp } from './stamp.mjs';
 
 const FINISHED = new Set([
@@ -117,7 +118,13 @@ for (const file of ['index.html', 'mach-1.html']) {
 
 // The retainer calculator displays monthly hours and a full-term price.
 const retainer = index.match(/For an advisory retainer[^']*/)?.[0] ?? '';
-const totals = [1, 3].map(months => '$' + (800 * months + 150).toLocaleString('en-US'));
+const retainerBase = runInNewContext(read('assets/retainer.js') + '\nretainerBase');
+for (const page of ['index.html', 'retainer-quote.html']) {
+  if (!read(page).includes('<script src="assets/retainer.js"></script>')) {
+    problems.push(page + ': missing shared retainer pricing script.');
+  }
+}
+const totals = [1, 3].map(months => '$' + retainerBase({ months }).total.toLocaleString('en-US'));
 if (!totals.every(price => retainer.includes(price)) || /24 (?:meeting )?hours/i.test(retainer)) {
   problems.push(`index.html: show the retainer totals of ${totals.join(' and ')} instead of cumulative hours.`);
 }

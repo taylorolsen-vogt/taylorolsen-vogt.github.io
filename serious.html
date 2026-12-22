@@ -1394,6 +1394,7 @@ body.p-lock { overflow: hidden; }
   <span><a href="mailto:taylor.olsen@outlook.com">Email</a> &nbsp;&middot;&nbsp; <a href="mach-1.html">Drive Mach 1</a> &nbsp;&middot;&nbsp; <a href="#faq">FAQ</a> &nbsp;&middot;&nbsp; <a href="#top">Back to top</a></span>
 </footer>
 
+<script src="assets/retainer.js"></script>
 <script>
 const gridEl = document.getElementById('grid');
 const filterLayoutClasses = ['filter-hardware', 'filter-software', 'filter-marketing', 'filter-venture'];
@@ -1673,8 +1674,9 @@ function openProject(key, fromEl, fromAddress = false, onArrival = false) {
     showQuoteExample(media, 'Advisory retainer · Example total', 'Retainer length',
       ['1 month', '3 months'], (index, label) => {
         const months = [1, 3][index];
-        const total = (800 * months + 150).toLocaleString('en-US');
-        return `<strong>$${total}</strong>$800 × ${label} + $150 onboarding`;
+        const { total, meetingCostPerMonth, onboardingCost } = retainerBase({ months });
+        const money = amount => '$' + amount.toLocaleString('en-US');
+        return `<strong>${money(total)}</strong>${money(meetingCostPerMonth)} × ${label} + ${money(onboardingCost)} onboarding`;
       });
   } else if (key === 'redstone') {
     showQuoteExample(media, '30-second commercial · Estimated labor', 'Starting material',
