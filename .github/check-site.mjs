@@ -12,7 +12,7 @@
 // Run: node .github/check-site.mjs   (no install needed; exits 1 on a problem)
 // It lives in .github so GitHub Pages doesn't publish it.
 
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { stamp } from './stamp.mjs';
@@ -121,6 +121,25 @@ const totals = [1, 3].map(months => '$' + (800 * months + 150).toLocaleString('e
 if (!totals.every(price => retainer.includes(price)) || /24 (?:meeting )?hours/i.test(retainer)) {
   problems.push(`index.html: show the retainer totals of ${totals.join(' and ')} instead of cumulative hours.`);
 }
+
+// Check tile backgrounds, panel images, video and downloads. Compare directory
+// entries directly because a Mac may accept the wrong case for a published URL.
+const assetDirectories = new Map();
+each(index, /["'](assets\/[^"'?#]+)(?:[?#][^"']*)?["']/g, (match) => {
+  let directory = root;
+  const parts = match[1].split('/');
+  for (const [i, part] of parts.entries()) {
+    if (!assetDirectories.has(directory)) {
+      assetDirectories.set(directory, readdirSync(directory, { withFileTypes: true }));
+    }
+    const entry = assetDirectories.get(directory).find(item => item.name === part);
+    if (!(i === parts.length - 1 ? entry?.isFile() : entry?.isDirectory())) {
+      problems.push(`index.html:${lineOf(index, match.index)}: missing asset '${match[1]}'. Check the filename and capitalization.`);
+      break;
+    }
+    directory = join(directory, part);
+  }
+});
 
 // The project panels: const projects = { key: { ... }, ... };
 {
