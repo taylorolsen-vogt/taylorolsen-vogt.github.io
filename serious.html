@@ -507,10 +507,11 @@ nav {
 
 /* Pictures: each one covers its tile, cropped (never squeezed) with the subject kept in view */
 .tile-mach1 .tile-bg {
-  background-image: url('assets/mach-1.jpg');
+  background-image: url('assets/maggie.jpg');
   background-position: center 40%;
   background-color: #e9e9e8;
 }
+.tile-mach1 .tile-bg.second { background-image: url('assets/mach-1.jpg'); }
 .tile-archive { background: #000; }
 .tile-archive .tile-bg {
   background-image: url('assets/archive.jpg');
@@ -1034,6 +1035,24 @@ textarea { resize: vertical; min-height: 140px; font-weight: 300; }
 /* Touch screens have no hover: tapping a tile opens it, so no hint is drawn there */
 @media (hover: none) { .tile[data-project]::after { display: none; } }
 
+/* ---- More than one photo: a dot for each, on the tile and in the panel ---- */
+.tile .tile-bg.off { opacity: 0 !important; }
+.tile-bg { transition: transform 0.45s ease, opacity 0.35s ease; }
+.photo-dots { display: flex; justify-content: center; }
+.photo-dots button { color: inherit; width: 24px; height: 28px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+@media (pointer: coarse) { .photo-dots button { width: 36px; height: 44px; } } /* room for a finger: a near miss opens the panel */
+.photo-dots button::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: 0.4; transition: opacity 0.2s, transform 0.2s; }
+.photo-dots button[aria-current="true"]::before { opacity: 1; transform: scale(1.15); }
+.photo-dots button:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; border-radius: 8px; }
+.tile .photo-dots { position: absolute; z-index: 4; left: 50%; bottom: 0.2rem; transform: translateX(-50%); color: var(--white); }
+.p-photos { position: relative; width: 100%; }
+.p-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.p-track::-webkit-scrollbar { display: none; }
+.p-track img { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+.p-photos .photo-dots { padding-top: 2px; color: var(--ink); }
+.p-caption { padding: 0 1rem 0.8rem; font-size: 12px; text-align: center; color: var(--mid); }
+@media (prefers-reduced-motion: reduce) { .tile-bg, .photo-dots button::before { transition: none; } }
+
 /* ---- Project panel ---- */
 .p-overlay {
   position: fixed; inset: 0; z-index: 600;
@@ -1176,6 +1195,7 @@ body.p-lock { overflow: hidden; }
 <div class="grid" id="grid">
   <div class="tile tile-mach1 has-img" data-cat="hardware" data-project="mach1">
     <div class="tile-bg"></div>
+    <div class="tile-bg second off"></div>
     <div class="tile-overlay"></div>
     <div class="tile-label">
       <div class="tile-kicker">One sock · 69 seconds</div>
@@ -1535,7 +1555,8 @@ if (contactForm && window.fetch && window.FormData) {
 const projects = {
   mach1: {
     kicker: 'Hardware · Robotics', title: 'Mach 1 <em>“Maggie”</em>', status: 'Finished',
-    img: 'assets/mach-1.jpg', alt: 'The Mach 1 robot: a black robot arm on a mobile base with cameras',
+    photos: [['assets/maggie.jpg', 'The finished Mach 1 robot, Maggie, as a 3D model: a black printed shell covers the electronics, with the arm raised above it', 'The finished robot, as a 3D model'],
+             ['assets/mach-1.jpg', 'The real Mach 1 robot without its shell: a black robot arm on a mobile base with cameras', 'The real robot, before its shell']],
     text: ['On December 12, 2026, Mach 1 picked up a sock from an apartment floor and dropped it into a laundry basket in 69 seconds. The robot, nicknamed Maggie, did it on its own.',
            'In Drive Mach 1, visitors can watch Maggie collect five socks or take over by pressing the arrow keys or dragging a finger across the screen. Steer close to a sock and Maggie picks it up. Drive up to the basket and Maggie drops it in. Kiki, Taylor’s toy poodle, steals socks along the way.',
            'The 3D model uses the real robot’s measurements and the same files used to print its shell. Under “Look closer”, visitors can take the shell off to see a 3D scan made from 212 photos before the shell was printed.',
@@ -1664,11 +1685,58 @@ function showQuoteExample(media, title, group, choices, describe) {
   media.appendChild(demo);
 }
 
+// Dots for a set of photos, one each; show(n) is called when one is picked.
+function photoDots(count, show) {
+  const dots = document.createElement('div');
+  dots.className = 'photo-dots';
+  for (let n = 0; n < count; n++) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('aria-label', 'Photo ' + (n + 1) + ' of ' + count);
+    b.addEventListener('click', (e) => { e.stopPropagation(); show(n); }); // on a tile: changes the photo, doesn't open it
+    dots.appendChild(b);
+  }
+  dots.mark = (at) => [...dots.children].forEach((b, n) => b.setAttribute('aria-current', String(n === at)));
+  dots.mark(0);
+  return dots;
+}
+
+// The panel's photos side by side: swipe, scroll or use the dots.
+function photoStrip(photos) {
+  const box = document.createElement('div'), track = document.createElement('div'), caption = document.createElement('p');
+  box.className = 'p-photos'; track.className = 'p-track'; caption.className = 'p-caption';
+  photos.forEach(([src, alt]) => { const im = document.createElement('img'); im.src = src; im.alt = alt; track.appendChild(im); });
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const dots = photoDots(photos.length, (n) => track.scrollTo({ left: n * track.clientWidth, behavior: calm ? 'auto' : 'smooth' }));
+  const mark = (at) => { dots.mark(at); caption.textContent = photos[at][2]; };
+  track.addEventListener('scroll', () => mark(Math.round(track.scrollLeft / Math.max(track.clientWidth, 1))), { passive: true });
+  mark(0);
+  box.append(track, dots, caption);
+  return box;
+}
+
+// A tile with more than one photo: its dots, and a sideways swipe on a touch screen.
+document.querySelectorAll('.tile').forEach((tile) => {
+  const photos = [...tile.querySelectorAll(':scope > .tile-bg')];
+  if (photos.length < 2) return;
+  let at = 0, startX = null, startY = null;
+  const show = (n) => { at = (n + photos.length) % photos.length; photos.forEach((p, i) => p.classList.toggle('off', i !== at)); dots.mark(at); };
+  const dots = photoDots(photos.length, show);
+  tile.appendChild(dots);
+  tile.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; startY = e.touches[0].clientY; }, { passive: true });
+  tile.addEventListener('touchend', (e) => {
+    if (startX === null) return;
+    const dx = e.changedTouches[0].clientX - startX, dy = e.changedTouches[0].clientY - startY;
+    startX = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > 2 * Math.abs(dy)) { if (e.cancelable) e.preventDefault(); show(at + (dx < 0 ? 1 : -1)); }
+  });
+});
+
 function openProject(key, fromEl, fromAddress = false, onArrival = false) {
   const p = projects[key];
   if (!p) return;
   const media = document.getElementById('pMedia');
-  media.className = 'p-media' + (p.dark ? ' dark' : '') + (p.icon ? ' icon' : '') + (!p.img && !p.icon ? ' wash' : '');
+  media.className = 'p-media' + (p.dark ? ' dark' : '') + (p.icon ? ' icon' : '') + (!p.img && !p.icon && !p.photos ? ' wash' : '');
   media.innerHTML = '';
   if (key === 'quotes') {
     showQuoteExample(media, 'Advisory retainer · Example total', 'Retainer length',
@@ -1682,6 +1750,8 @@ function openProject(key, fromEl, fromAddress = false, onArrival = false) {
     showQuoteExample(media, '30-second commercial · Estimated labor', 'Starting material',
       ['Existing demo', 'New concept'], index =>
         `<strong>${[7, 10][index]} hours</strong>Includes two rounds of revisions`);
+  } else if (p.photos) {
+    media.appendChild(photoStrip(p.photos));
   } else if (p.img || p.icon) {
     const im = document.createElement('img');
     im.src = p.img || p.icon; im.alt = p.alt || '';
