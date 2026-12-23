@@ -1051,6 +1051,9 @@ textarea { resize: vertical; min-height: 140px; font-weight: 300; }
 .p-track img { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
 .p-photos .photo-dots { padding-top: 2px; color: var(--ink); }
 .p-caption { padding: 0 1rem 0.8rem; font-size: 12px; text-align: center; color: var(--mid); }
+/* Pressing a dot means pointing at the tile, so these pictures keep their brightness on hover */
+.tile-mach1.has-img:hover .tile-bg { opacity: 1; }
+.tile-mach1.has-img:hover .tile-overlay { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .tile-bg, .photo-dots button::before { transition: none; } }
 
 /* ---- Project panel ---- */
