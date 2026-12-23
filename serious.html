@@ -1344,6 +1344,10 @@ body.p-lock { overflow: hidden; }
       <p><a href="#gideon">Gideon</a> is an AI agent and task manager for iPhone and Mac, built by Taylor. You plan a project with it, and it does the work step by step and brings it back for you to review. Both apps are in beta, and you can <a href="https://gideonone.ai/#beta" target="_blank" rel="noopener noreferrer">ask to join</a>. The Mac app needs macOS 14 or newer. The full launch is February 1, 2027, as free early access.</p>
     </details>
     <details>
+      <summary>What do you need to use Gideon?</summary>
+      <p>An iPhone or a Mac; you don’t need both. Work such as building and testing apps does need a Mac. Gideon is free during early access. For the AI, you use a plan you already have, such as ChatGPT, Claude or Gemini, or a free model that runs on your own device.</p>
+    </details>
+    <details>
       <summary>Which AI does Gideon use?</summary>
       <p>On Mac, Gideon can use Claude Code, Codex, OpenCode, Gemini or a local model. They share a memory, so switching models keeps project decisions in context. On iPhone, Local mode runs chat on the phone and works offline.</p>
     </details>
@@ -1593,8 +1597,9 @@ const projects = {
            'This portfolio is one of those projects. Gideon prepares each change in a separate copy of the site, and Taylor reviews it before it goes live.',
            'For iPhone projects, Gideon builds the app on the Mac, opens it in an iPhone simulator, takes screenshots and runs the tests. If a test fails, Gideon sends the failure back to the model so it can try again.',
            'When a second model is available on the Mac, it also reviews the work. Taylor can see the change alongside screenshots of the app. If Taylor needs to make a decision, Gideon shows the options side by side, with previews when available.',
-           'On the Mac, different AI models can pick up the same project. They share a memory of decisions, preferences and people. Users can see what Gideon remembers and ask it to forget individual details. On iPhone, Local mode keeps a chat on the phone and works offline.'],
-    facts: [['Platforms', 'iPhone and Mac'], ['Role', 'Agent and task manager'], ['Get it', 'Free beta by invite, for iPhone and for Mac (macOS 14 or newer)'], ['Full launch', 'February 1, 2027, free early access'], ['Works with', 'Claude Code, Codex, OpenCode, Gemini or a model on the Mac'], ['Connects', 'Google Calendar and Drive, GitHub, Slack'], ['Offline', 'On-device chat on iPhone'], ['Memory', 'One memory shared by every model it uses'], ['iPhone checks', 'Builds the app, takes simulator screenshots and runs tests'], ['Review', 'A second model checks the work when available on the Mac']],
+           'On the Mac, different AI models can pick up the same project. They share a memory of decisions, preferences and people. Users can see what Gideon remembers and ask it to forget individual details. On iPhone, Local mode keeps a chat on the phone and works offline.',
+           'Gideon works on an iPhone alone, a Mac alone, or both with one memory. Building and testing apps takes a Mac. Gideon is free during early access and uses an AI plan the person already has, such as ChatGPT, Claude or Gemini, or a free model that runs on their own device.'],
+    facts: [['Platforms', 'iPhone, Mac or both'], ['AI', 'Your own plan, or a free model on your device'], ['Role', 'Agent and task manager'], ['Get it', 'Free beta by invite, for iPhone and for Mac (macOS 14 or newer)'], ['Full launch', 'February 1, 2027, free early access'], ['Works with', 'Claude Code, Codex, OpenCode, Gemini or a model on the Mac'], ['Connects', 'Google Calendar and Drive, GitHub, Slack'], ['Offline', 'On-device chat on iPhone'], ['Memory', 'One memory shared by every model it uses'], ['iPhone checks', 'Builds the app, takes simulator screenshots and runs tests'], ['Review', 'A second model checks the work when available on the Mac']],
     links: [['Join the beta', gideonSiteUrl + '#beta', true], ['Visit Gideon\u2019s site', gideonSiteUrl]],
   },
   forge: {
